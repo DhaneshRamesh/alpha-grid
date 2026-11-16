@@ -4,9 +4,21 @@
     "blob_rule": "SHA256(UTF8(\"blob\\0\" + content_sha256))",
     "tree_rule": "SHA256(UTF8(\"tree\\0\" + concat(kind + \"\\0\" + name + \"\\0\" + sha256 + \"\\n\")))",
     "scope": "Existing Git-tracked working files plus explicit supportFiles; excludes this manifest",
-    "root_sha256": "a9a38924918620d25fb7073123a2a258cb9aa4c8b3cbfa4c10a2fd7ea376a44d",
-    "file_count": 364,
+    "root_sha256": "f6e5bfc1c1163c66b1fbb4fa9197af4a5c7450263c6b9a03bd5a996c60dd5a2a",
+    "file_count": 367,
     "files": {
+        ".agents/skills/ponytail-audit/SKILL.md": {
+            "content_sha256": "2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28",
+            "sha256": "6a77b90e17a469f5da7b608ea7b6956f33efeb85935f551829c8cd34d5a1c55b"
+        },
+        ".agents/skills/ponytail-review/SKILL.md": {
+            "content_sha256": "33fe4ebe22a460924e5d4a261e223df22e409cc94ab76182bee9fb91a3ef022e",
+            "sha256": "7e57891f159188a16693e99311d1bc8db2337f1ec35790785267f5216a93b9d3"
+        },
+        ".agents/skills/ponytail/SKILL.md": {
+            "content_sha256": "9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509",
+            "sha256": "5d4abebb7030b4cec23ba4e5b60b3afacc36140447e2f27c57b302f97e75b969"
+        },
         ".env.example": {
             "content_sha256": "e3ccefdde3e2ff6f8c304d936dcb6022aafc7e8fa879c3e22a8d5ab14f94fbc2",
             "sha256": "9ce0cabd38a925707e552e155e5739fd60dcbf9da54951bc81aecd50a9f32e3e"
@@ -20,8 +32,8 @@
             "sha256": "6b5341b0e304610e0cb00bebdceab659cc92a39051fe277a5f4f489e51860f9c"
         },
         "AGENTS.md": {
-            "content_sha256": "4e1f2f70755c2245f3698f396b72189be839c185326e95e7a5749ca08fbcb6d9",
-            "sha256": "cf914d67b6da1f019b35edc448904164c8abf6bd310896bb3692cdf61bf7e367"
+            "content_sha256": "e55babe3a2968257ab8dc692398b280b8c2edebdc1ef5c539b49d7c13ed4376d",
+            "sha256": "dbd4aecac951755c022c8e5140cf1246e37fb33ce35880bab7f6486117179e0c"
         },
         "README.md": {
             "content_sha256": "8c9c02504f3bb3402a07774233a79bd798dceacc76c4c74a2eb502bd7111cfc4",
@@ -176,12 +188,12 @@
             "sha256": "05f5e6910bc6757eae365a4a1393430af768fa65ec1989be59ac636d3140b145"
         },
         "docs/context/DECISIONS.md": {
-            "content_sha256": "4c60940f5768094813b49cc8b58ec347f8cde16979bfe392f009d0ff43a0d1ec",
-            "sha256": "757831318b7dafdf63fd4adc06bfa2e7d4f13cac127971a1d71e38987783d813"
+            "content_sha256": "ee868f35830bbf2f3db2558a7f78986754dc8aeed425f92acfbbceddabc3d8f4",
+            "sha256": "fa741d01c94c226eb9ef5bbdd5f5fbcb651ffdcfc1d42f40368044a0b11c378d"
         },
         "docs/context/REPO_MAP.md": {
-            "content_sha256": "48e44d28069e504c51746e06ed450654ef48abe5707dbb54bded4dac2a563a1f",
-            "sha256": "8aa05d87845d3e4c63b6b82391fc4a758e1f44e524988e425ec606b7f69b7071"
+            "content_sha256": "6f3c53f3796e609717e98c307b054a4c38807f7cd61eb0d342215d1f91fa216e",
+            "sha256": "8e87f5a91fba6959f3430f6e93e9f56943127422aa84c4d903fb0e4e7e2bb91d"
         },
         "docs/cross-equity-adaptive-v2-2026-11-03.md": {
             "content_sha256": "f378be1e97de311bc533cfd86139b6531c7938410b4bc2428595c7dcc2c34d2e",
@@ -1068,8 +1080,8 @@
             "sha256": "3513d9a37cab87ed1cdd074e927b8dcc9be7028cb1e345222d59e6dc4307efc0"
         },
         "tests/test_full_3yr_acquisition.py": {
-            "content_sha256": "937d19cc515a4df9fb10200e2c0aafd388940324ed2461c9629a24732f30b3a6",
-            "sha256": "5a881e1ad6e8007dea3f58813e39fc26f0bfc91cdb8fd34c2a5fb0e887a66d88"
+            "content_sha256": "3b8854b1556e74e18947c0304f5bfdf1d9f80e88e3832ee9da8b1adc85bf66c6",
+            "sha256": "62ae35daad9ff0c6bf4519db1b414b406124e34fadcacf44b1e6d75e957c8e35"
         },
         "tests/test_fusion2.py": {
             "content_sha256": "db3fc23d520006a28000940a7be978a74f265d8eac30a211cac8fcbfc45e0d80",
@@ -1156,8 +1168,8 @@
             "sha256": "8e2c1eab973d874e2c577b93c7fba440e46d3399d3b13e677d32890c29dece77"
         },
         "tests/test_plain_hdd_storage.py": {
-            "content_sha256": "80eee2bd9ef451d5b5b0f7fffcbfc7855357d4bd5ca50950da62e830787ba372",
-            "sha256": "c5c0f9c50d4b36287ab10085daffa4c8916cbb7c0c85999f5aee291a16ca96bf"
+            "content_sha256": "484ecf6bddbb0db452f978156b0666329bcdff5d6aa0c8bc8073ee9b4c70b3a8",
+            "sha256": "06f15a77d6b311c8f3ad4e5673eba7ab01f9d6c674e77648b4f330899c17e7f3"
         },
         "tests/test_prospective.py": {
             "content_sha256": "d314b570983095c6ab15976c1888fe115ded30a9e0dd867a8f7254029218e3af",
@@ -1224,12 +1236,12 @@
             "sha256": "4634dd7c1f173f39f0952a2c0ddcefe5ddcac9d5b18100fb915d3838f833ae9e"
         },
         "tools/execute_cross_equity_acquisition.py": {
-            "content_sha256": "a51a3984f80d68636b8fa2bce48793b89ba98ea4cf4b83ef0cf44fa5813301d4",
-            "sha256": "3163b0c569db0b7c6a417ca6eacdc9d381b88e22f90856178c482d50f3cdbd04"
+            "content_sha256": "3dbf54089bcc31c8d9a4c78898db246f6abf14b6fcb7d35518288e8907d4b9c4",
+            "sha256": "1c2d4a01b145189147a25c006655560b98fc99bda90b28958d21407ca3618f89"
         },
         "tools/execute_full_3yr_acquisition.py": {
-            "content_sha256": "81367d58c6d49f3d107d9e5d9ad42f2adaec5ba5b1419daf80ec761a01f29f0b",
-            "sha256": "0ad91662057465eb676c3a06460c00255a810d48e4c13a0f98dd8e6e21b87eff"
+            "content_sha256": "2710ad1147a510482f0be9613633f2053597a3a36a93350d2c4a68787ef1846d",
+            "sha256": "a6a3da36e89d010767bb38cd8bc8b8fa93f0aca0a7569d490a823b96f297ff10"
         },
         "tools/execute_reliance_pilot.py": {
             "content_sha256": "9300482ab4df735ecda8a0e19da13d91ffbd777823e96524657056e934645bd2",
@@ -1244,8 +1256,8 @@
             "sha256": "5ea8d8810e1f4461049f335d68244f9e1ab1632203a2470f00b4923a5ee68fa9"
         },
         "tools/replay_fusion2.py": {
-            "content_sha256": "9878c1260fbf2cfa1e77c92f8b113a12f92577f5ca966e865ffac9db64093fd2",
-            "sha256": "5372621b32414314bfd27550cdc4efffecc6c6e8d592c48e8973a4ae0fb238b9"
+            "content_sha256": "d92d2cc46f34038a8b0459e528883e1bd99fc4c2260593c072f4830a3bc55d44",
+            "sha256": "c123ec4c426ebf2f3b6ebe2f5e049984d8526adab7a753930754f657a6e83ecb"
         },
         "tools/repo-context.ps1": {
             "content_sha256": "695222abcfff4a76dad8204c6a8697e7913169420d409e3e2ae1af87e5befa67",
@@ -1466,8 +1478,13 @@
     },
     "directories": {
         ".": {
-            "sha256": "a9a38924918620d25fb7073123a2a258cb9aa4c8b3cbfa4c10a2fd7ea376a44d",
+            "sha256": "f6e5bfc1c1163c66b1fbb4fa9197af4a5c7450263c6b9a03bd5a996c60dd5a2a",
             "children": [
+                {
+                    "name": ".agents",
+                    "kind": "tree",
+                    "sha256": "134da0fdf3ba8740835cf39882533bd0f2c7cab1cc4924bf696716884f8c13f8"
+                },
                 {
                     "name": ".env.example",
                     "kind": "blob",
@@ -1486,7 +1503,7 @@
                 {
                     "name": "AGENTS.md",
                     "kind": "blob",
-                    "sha256": "cf914d67b6da1f019b35edc448904164c8abf6bd310896bb3692cdf61bf7e367"
+                    "sha256": "dbd4aecac951755c022c8e5140cf1246e37fb33ce35880bab7f6486117179e0c"
                 },
                 {
                     "name": "README.md",
@@ -1506,7 +1523,7 @@
                 {
                     "name": "docs",
                     "kind": "tree",
-                    "sha256": "718f3fd3e5e745d1de457fad2804fa15b2b5075b427deea95f01ed5afaf3482b"
+                    "sha256": "75847d3ec13653e695fb90d6034564932f3e5ac52ef622a23d73c945ac7a64ee"
                 },
                 {
                     "name": "infra",
@@ -1536,12 +1553,12 @@
                 {
                     "name": "tests",
                     "kind": "tree",
-                    "sha256": "128a6d4a4defd92c4d8b5ac7bd06b1c7a5f80f88bcb7beb0228879602d662114"
+                    "sha256": "b5ba5b069f1e9ffdeaa94ad8b63341c925f729ab1b6224ee2cef42044b55f061"
                 },
                 {
                     "name": "tools",
                     "kind": "tree",
-                    "sha256": "e4e27b0f987dafd5b1300145a9c4b6b5768dbef20fee00787e82dcdc8dd6ace0"
+                    "sha256": "4354daa87c56a1529d8652d40354050c05e60e6f5e307aef2807f41dcd8064ad"
                 },
                 {
                     "name": "uv.lock",
@@ -1552,6 +1569,66 @@
                     "name": "web",
                     "kind": "tree",
                     "sha256": "09075fd0819600dcba90329e3b7de4fad1193d11f0cadb6538c36f3703afd6ec"
+                }
+            ]
+        },
+        ".agents": {
+            "sha256": "134da0fdf3ba8740835cf39882533bd0f2c7cab1cc4924bf696716884f8c13f8",
+            "children": [
+                {
+                    "name": "skills",
+                    "kind": "tree",
+                    "sha256": "ed912a0efe4c7c5bb8cd6a8a65581632fe66174ec39fa99685bec770c02f1d64"
+                }
+            ]
+        },
+        ".agents/skills": {
+            "sha256": "ed912a0efe4c7c5bb8cd6a8a65581632fe66174ec39fa99685bec770c02f1d64",
+            "children": [
+                {
+                    "name": "ponytail",
+                    "kind": "tree",
+                    "sha256": "2153e1eaec82303dd45a194667848b96612ce949d4beba3ea21d471d2dd475fb"
+                },
+                {
+                    "name": "ponytail-audit",
+                    "kind": "tree",
+                    "sha256": "75334e2581bb9d2fea07a4269f743b4febb7954756dc948b6a2a7ec2986f1e17"
+                },
+                {
+                    "name": "ponytail-review",
+                    "kind": "tree",
+                    "sha256": "0de843fc7657e3c30a0ad536db4cf14a8e7c14c89b761d09aefaba7c264823c0"
+                }
+            ]
+        },
+        ".agents/skills/ponytail": {
+            "sha256": "2153e1eaec82303dd45a194667848b96612ce949d4beba3ea21d471d2dd475fb",
+            "children": [
+                {
+                    "name": "SKILL.md",
+                    "kind": "blob",
+                    "sha256": "5d4abebb7030b4cec23ba4e5b60b3afacc36140447e2f27c57b302f97e75b969"
+                }
+            ]
+        },
+        ".agents/skills/ponytail-audit": {
+            "sha256": "75334e2581bb9d2fea07a4269f743b4febb7954756dc948b6a2a7ec2986f1e17",
+            "children": [
+                {
+                    "name": "SKILL.md",
+                    "kind": "blob",
+                    "sha256": "6a77b90e17a469f5da7b608ea7b6956f33efeb85935f551829c8cd34d5a1c55b"
+                }
+            ]
+        },
+        ".agents/skills/ponytail-review": {
+            "sha256": "0de843fc7657e3c30a0ad536db4cf14a8e7c14c89b761d09aefaba7c264823c0",
+            "children": [
+                {
+                    "name": "SKILL.md",
+                    "kind": "blob",
+                    "sha256": "7e57891f159188a16693e99311d1bc8db2337f1ec35790785267f5216a93b9d3"
                 }
             ]
         },
@@ -1611,7 +1688,7 @@
             ]
         },
         "docs": {
-            "sha256": "718f3fd3e5e745d1de457fad2804fa15b2b5075b427deea95f01ed5afaf3482b",
+            "sha256": "75847d3ec13653e695fb90d6034564932f3e5ac52ef622a23d73c945ac7a64ee",
             "children": [
                 {
                     "name": "benchmarks",
@@ -1621,7 +1698,7 @@
                 {
                     "name": "context",
                     "kind": "tree",
-                    "sha256": "4268b3eb00c5aaf6714da373e4f68421eb2d40679656e2c7f181f234bcf4775f"
+                    "sha256": "5e2a5355c5c07eaf4becab417d74ee04adba02d13cc42470086ccf024924ccde"
                 },
                 {
                     "name": "cross-equity-adaptive-v2-2026-11-03.md",
@@ -2011,17 +2088,17 @@
             ]
         },
         "docs/context": {
-            "sha256": "4268b3eb00c5aaf6714da373e4f68421eb2d40679656e2c7f181f234bcf4775f",
+            "sha256": "5e2a5355c5c07eaf4becab417d74ee04adba02d13cc42470086ccf024924ccde",
             "children": [
                 {
                     "name": "DECISIONS.md",
                     "kind": "blob",
-                    "sha256": "757831318b7dafdf63fd4adc06bfa2e7d4f13cac127971a1d71e38987783d813"
+                    "sha256": "fa741d01c94c226eb9ef5bbdd5f5fbcb651ffdcfc1d42f40368044a0b11c378d"
                 },
                 {
                     "name": "REPO_MAP.md",
                     "kind": "blob",
-                    "sha256": "8aa05d87845d3e4c63b6b82391fc4a758e1f44e524988e425ec606b7f69b7071"
+                    "sha256": "8e87f5a91fba6959f3430f6e93e9f56943127422aa84c4d903fb0e4e7e2bb91d"
                 }
             ]
         },
@@ -3231,7 +3308,7 @@
             ]
         },
         "tests": {
-            "sha256": "128a6d4a4defd92c4d8b5ac7bd06b1c7a5f80f88bcb7beb0228879602d662114",
+            "sha256": "b5ba5b069f1e9ffdeaa94ad8b63341c925f729ab1b6224ee2cef42044b55f061",
             "children": [
                 {
                     "name": "test_acquisition_cli.py",
@@ -3361,7 +3438,7 @@
                 {
                     "name": "test_full_3yr_acquisition.py",
                     "kind": "blob",
-                    "sha256": "5a881e1ad6e8007dea3f58813e39fc26f0bfc91cdb8fd34c2a5fb0e887a66d88"
+                    "sha256": "62ae35daad9ff0c6bf4519db1b414b406124e34fadcacf44b1e6d75e957c8e35"
                 },
                 {
                     "name": "test_fusion2.py",
@@ -3471,7 +3548,7 @@
                 {
                     "name": "test_plain_hdd_storage.py",
                     "kind": "blob",
-                    "sha256": "c5c0f9c50d4b36287ab10085daffa4c8916cbb7c0c85999f5aee291a16ca96bf"
+                    "sha256": "06f15a77d6b311c8f3ad4e5673eba7ab01f9d6c674e77648b4f330899c17e7f3"
                 },
                 {
                     "name": "test_prospective.py",
@@ -3526,7 +3603,7 @@
             ]
         },
         "tools": {
-            "sha256": "e4e27b0f987dafd5b1300145a9c4b6b5768dbef20fee00787e82dcdc8dd6ace0",
+            "sha256": "4354daa87c56a1529d8652d40354050c05e60e6f5e307aef2807f41dcd8064ad",
             "children": [
                 {
                     "name": "audit_m1_model.py",
@@ -3561,12 +3638,12 @@
                 {
                     "name": "execute_cross_equity_acquisition.py",
                     "kind": "blob",
-                    "sha256": "3163b0c569db0b7c6a417ca6eacdc9d381b88e22f90856178c482d50f3cdbd04"
+                    "sha256": "1c2d4a01b145189147a25c006655560b98fc99bda90b28958d21407ca3618f89"
                 },
                 {
                     "name": "execute_full_3yr_acquisition.py",
                     "kind": "blob",
-                    "sha256": "0ad91662057465eb676c3a06460c00255a810d48e4c13a0f98dd8e6e21b87eff"
+                    "sha256": "a6a3da36e89d010767bb38cd8bc8b8fa93f0aca0a7569d490a823b96f297ff10"
                 },
                 {
                     "name": "execute_reliance_pilot.py",
@@ -3586,7 +3663,7 @@
                 {
                     "name": "replay_fusion2.py",
                     "kind": "blob",
-                    "sha256": "5372621b32414314bfd27550cdc4efffecc6c6e8d592c48e8973a4ae0fb238b9"
+                    "sha256": "c123ec4c426ebf2f3b6ebe2f5e049984d8526adab7a753930754f657a6e83ecb"
                 },
                 {
                     "name": "repo-context.ps1",

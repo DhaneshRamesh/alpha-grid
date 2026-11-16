@@ -40,7 +40,6 @@ from quant.apps.historical_simulator import (
     CAPITAL,
     FRICTION_BPS,
     MAX_REFERENCE_NOTIONAL,
-    published_intraday_fees,
     published_overnight_fees,
 )
 from quant.research.fusion2 import (

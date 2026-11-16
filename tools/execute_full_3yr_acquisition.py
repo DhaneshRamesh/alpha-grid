@@ -832,6 +832,7 @@ def run_acquisition(
     delay_seconds: float = 1.5,
     verify_only: bool = False,
     sleep: Any = time.sleep,
+    min_disk_headroom_bytes: int | None = None,
 ) -> dict[str, Any]:
     target_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     os.chmod(target_dir, 0o700)
@@ -967,8 +968,13 @@ def run_acquisition(
 
         # Check disk space headroom
         avail_space = get_available_space(target_dir)
-        if avail_space < MIN_DISK_HEADROOM_BYTES:
-            print(f"FATAL: Disk space below 10 GiB headroom ({avail_space / 1024**3:.2f} GiB). Aborting.")
+        required_headroom = (
+            min_disk_headroom_bytes
+            if min_disk_headroom_bytes is not None
+            else int(os.environ.get("ALPHA_GRID_MIN_DISK_HEADROOM_BYTES", MIN_DISK_HEADROOM_BYTES))
+        )
+        if avail_space < required_headroom:
+            print(f"FATAL: Disk space below {required_headroom / 1024**3:.2f} GiB headroom ({avail_space / 1024**3:.2f} GiB). Aborting.")
             fatal_error = True
             break
 

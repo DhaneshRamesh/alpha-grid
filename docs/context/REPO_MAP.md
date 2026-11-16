@@ -1,5 +1,17 @@
 # Alpha Grid context map
 
+## Agent Workspace Skills & Ponytail Engineering Discipline — 2026-11-16 IST
+
+`.agents/skills/ponytail/SKILL.md`, `.agents/skills/ponytail-review/SKILL.md`, and
+`.agents/skills/ponytail-audit/SKILL.md` provide repo-local agent skills enforcing the
+Ponytail engineering discipline ("the lazy senior developer"). All code changes follow the
+Ladder of Simplicity (YAGNI -> reuse existing codebase helpers -> standard library ->
+installed dependencies -> single clean line -> minimum complete code that works).
+Non-negotiable invariants are strictly preserved: fail-closed safety boundaries,
+`SIMULATION_ONLY · NO REAL ORDERS` zero-broker-execution guarantees, raw-byte quote
+authenticity, statutory overnight fee calculations, and deterministic audit trails.
+`AGENTS.md` binds this engineering discipline for all agents in the workspace.
+
 ## Fusion 2.0 multi-stock neural forecast (offline-only) — 2026-11-12 IST
 
 `src/quant/research/fusion2.py` reuses Fusion M1's verified-HDD reader and

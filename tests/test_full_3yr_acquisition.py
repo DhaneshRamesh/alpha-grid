@@ -30,6 +30,11 @@ from tools.execute_full_3yr_acquisition import (
 IST = ZoneInfo("Asia/Kolkata")
 
 
+@pytest.fixture(autouse=True)
+def _zero_disk_headroom_for_unit_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ALPHA_GRID_MIN_DISK_HEADROOM_BYTES", "0")
+
+
 def _make_manifest(tmp_path: Path, windows: list[dict]) -> Path:
     p = tmp_path / "manifest.json"
     p.write_text(

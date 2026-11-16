@@ -1,5 +1,23 @@
 # Context decision summaries
 
+## Ponytail Engineering Discipline & Simplicity Ladder Integration — 2026-11-16 IST
+
+- **Integration of Ponytail Skills**:
+  - Installed `.agents/skills/ponytail/SKILL.md`, `.agents/skills/ponytail-review/SKILL.md`, and `.agents/skills/ponytail-audit/SKILL.md` directly into the workspace skill directory (`.agents/skills/`).
+  - Integrated the Ponytail discipline into `AGENTS.md` to govern all autonomous agents and development sessions.
+- **Ladder of Simplicity**:
+  - Established a strict 6-level ladder for all changes:
+    1. *Does it need to exist?* (Skip speculative features, options, and unneeded flexibility).
+    2. *Already in this codebase?* (Reuse existing patterns, helpers, services).
+    3. *Standard library or platform feature?* (Avoid reinvention).
+    4. *Installed dependency?* (Avoid adding dependencies for a few lines).
+    5. *Can it be one clean line?* (Keep values in native platform forms).
+    6. *Otherwise: the minimum complete code that works.*
+- **Non-Negotiable Safety Standards & Invariants**:
+  - Laziness is strictly about implementation complexity, never about safety or correctness.
+  - Retain all trust boundary validations, error handling preventing data loss, fail-closed broker order blocks (`SIMULATION_ONLY · NO REAL ORDERS`), overnight delivery fee precision, and audit evidence trails.
+- **Verification**: Verified workspace skill discovery and executed repository audit following the 4-part Ponytail report format.
+
 ## Simulation Execution Fidelity & Hypothetical Reference Pricing (Audited Revision) — 2026-11-16 IST
 
 - **Execution Fidelity Invariant**: Upgraded execution fidelity across both the offline replay pipeline (`tools/replay_fusion2.py`) and live virtual simulation worker (`src/quant/apps/live_simulation.py`).

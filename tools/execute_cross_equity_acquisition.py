@@ -66,6 +66,7 @@ def execute_batch(
     max_requests: int | None = None,
     transport: HistoricalTransport | None = None,
     sleep: Any = time.sleep,
+    min_disk_headroom_bytes: int | None = None,
 ) -> dict[str, Any]:
     """Use the same audited resume, request budget, and raw verification as 3-year runs."""
     if not requests:
@@ -99,7 +100,7 @@ def execute_batch(
     summary = run_acquisition(
         output_dir, manifest_path=manifest_file, checkpoint_path=checkpoint_file,
         token=token, transport=transport, max_requests=max_requests,
-        delay_seconds=delay_seconds, sleep=sleep,
+        delay_seconds=delay_seconds, sleep=sleep, min_disk_headroom_bytes=min_disk_headroom_bytes,
     )
     checkpoint = json.loads(checkpoint_file.read_text())
     results = [checkpoint.get(
