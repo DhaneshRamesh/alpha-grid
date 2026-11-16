@@ -15,7 +15,7 @@ import signal
 import stat
 import time
 from collections import defaultdict, deque
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.error import URLError
@@ -27,7 +27,11 @@ from quant.apps.historical_simulator import (
     MAX_REFERENCE_NOTIONAL,
     published_intraday_fees,
 )
-from quant.apps.execution_safety import evaluate_opportunity_record
+from quant.apps.execution_safety import (
+    OrderState,
+    PaperOrder,
+    evaluate_opportunity_record,
+)
 
 VERSION = "alpha-grid-live-simulation-v1"
 MAX_AGE_NS = 2_000_000_000
@@ -150,6 +154,7 @@ class Simulator:
         self.curve: deque[dict] = deque(maxlen=100)
         self.decision_slots: set[str] = set()
         self.realized_equity = CAPITAL
+        self.paper_orders: list[PaperOrder] = []
         for event in ledger.events:
             self._apply(event)
 
@@ -165,12 +170,34 @@ class Simulator:
             self.cash = Decimal(event["cash_after"])
             self.position = event
             self.selections[event["day"]] += 1
+            created_at = (
+                datetime.fromtimestamp(event["receive_ns"] / 1_000_000_000, tz=timezone.utc).isoformat()
+                if "receive_ns" in event
+                else datetime.now(timezone.utc).isoformat()
+            )
+            order_id = f"VIRTUAL-ENTRY-{event['symbol']}-{event.get('sequence', len(self.paper_orders) + 1)}"
+            self.paper_orders.append(
+                PaperOrder(
+                    client_order_id=order_id,
+                    symbol=event["symbol"],
+                    side="BUY",
+                    shares=int(event["shares"]),
+                    filled_shares=int(event["shares"]),
+                    limit_price=Decimal(str(event["ask_reference"])),
+                    avg_fill_price=Decimal(str(event["ask_reference"])),
+                    state=OrderState.FILLED,
+                    retries=0,
+                    created_at_utc=created_at,
+                    updated_at_utc=created_at,
+                )
+            )
         elif kind == "EXIT":
             if (
                 self.position is None
                 or event["entry_sequence"] != self.position["sequence"]
             ):
                 raise ValueError("orphan virtual exit")
+            shares = int(self.position["shares"])
             self.cash = Decimal(event["cash_after"])
             self.position = None
             self.equity = self.cash
@@ -185,6 +212,23 @@ class Simulator:
                 }
             )
             self.trades.append(event)
+            created_at = datetime.now(timezone.utc).isoformat()
+            order_id = f"VIRTUAL-EXIT-{event['symbol']}-{event.get('sequence', len(self.paper_orders) + 1)}"
+            self.paper_orders.append(
+                PaperOrder(
+                    client_order_id=order_id,
+                    symbol=event["symbol"],
+                    side="SELL",
+                    shares=shares,
+                    filled_shares=shares,
+                    limit_price=Decimal(str(event["bid_reference"])),
+                    avg_fill_price=Decimal(str(event["bid_reference"])),
+                    state=OrderState.FILLED,
+                    retries=0,
+                    created_at_utc=created_at,
+                    updated_at_utc=created_at,
+                )
+            )
         elif kind == "REJECTED":
             self.rejected += 1
         elif kind == "GAP":
@@ -461,6 +505,7 @@ class Simulator:
             "position": self.position,
             "trades": list(self.trades),
             "decisions": list(self.decisions),
+            "paper_orders": [order.to_dict() for order in self.paper_orders],
             "equity_curve": list(self.curve),
             "observed_quotes": sorted(quotes, key=lambda row: row["symbol"]),
             "rejected_count": self.rejected,
@@ -508,6 +553,7 @@ class PortfolioSimulator:
         self.last_gap_reason: str | None = None
         self.peak = PORTFOLIO_CAPITAL
         self.drawdown = Decimal(0)
+        self.paper_orders: list[PaperOrder] = []
         for event in ledger.events:
             self._apply(event)
 
@@ -525,6 +571,27 @@ class PortfolioSimulator:
                                       "buy_fee_remaining_inr": event.get("buy_fee_inr", "0"),
                                       "reduced": False}
             self.cash = Decimal(event["cash_after_inr"])
+            order_id = f"VIRTUAL-BUY-{symbol}-{event.get('sequence', len(self.paper_orders) + 1)}"
+            created_at = (
+                datetime.fromtimestamp(event["observed_at_ns"] / 1_000_000_000, tz=timezone.utc).isoformat()
+                if "observed_at_ns" in event
+                else datetime.now(timezone.utc).isoformat()
+            )
+            self.paper_orders.append(
+                PaperOrder(
+                    client_order_id=order_id,
+                    symbol=symbol,
+                    side="BUY",
+                    shares=int(event["shares"]),
+                    filled_shares=int(event["shares"]),
+                    limit_price=Decimal(str(event["ask_reference_inr"])),
+                    avg_fill_price=Decimal(str(event["ask_reference_inr"])),
+                    state=OrderState.FILLED,
+                    retries=0,
+                    created_at_utc=created_at,
+                    updated_at_utc=created_at,
+                )
+            )
         elif kind in {"REDUCE", "SELL"}:
             position = self.positions.get(symbol)
             if position is None or event["entry_sequence"] != position["sequence"]:
@@ -552,6 +619,27 @@ class PortfolioSimulator:
             self.curve.append({"day": event["day"], "sequence": event["sequence"],
                                "virtual_book_equity_inr": str(equity),
                                "realized_session_net_inr": str(self.session_net[event["day"]])})
+            order_id = f"VIRTUAL-{kind}-{symbol}-{event.get('sequence', len(self.paper_orders) + 1)}"
+            created_at = (
+                datetime.fromtimestamp(event["observed_at_ns"] / 1_000_000_000, tz=timezone.utc).isoformat()
+                if "observed_at_ns" in event
+                else datetime.now(timezone.utc).isoformat()
+            )
+            self.paper_orders.append(
+                PaperOrder(
+                    client_order_id=order_id,
+                    symbol=symbol,
+                    side="SELL",
+                    shares=int(event["shares_sold"]),
+                    filled_shares=int(event["shares_sold"]),
+                    limit_price=Decimal(str(event["bid_reference_inr"])),
+                    avg_fill_price=Decimal(str(event["bid_reference_inr"])),
+                    state=OrderState.FILLED,
+                    retries=0,
+                    created_at_utc=created_at,
+                    updated_at_utc=created_at,
+                )
+            )
         elif kind == "REJECT":
             self.rejected += 1
         elif kind == "GAP":
@@ -1154,6 +1242,7 @@ class PortfolioSimulator:
                 "unrealized_pnl_inr": str(unrealized_total.quantize(Decimal("0.01"))),
                 "max_drawdown_inr": str(self.drawdown), "positions": list(self.positions.values()),
                 "position": None, "trades": list(self.trades), "decisions": list(self.decisions),
+                "paper_orders": [order.to_dict() for order in self.paper_orders],
                 "equity_curve": list(self.curve), "observed_quotes": sorted(quotes, key=lambda x: x["symbol"]),
                 "opportunity_radar": sorted(radar, key=lambda x: x["symbol"]),
                 "decision_authority": {
@@ -1396,9 +1485,15 @@ def main() -> None:
     status_path = private / ("simulation-sizing-comparison-status.json" if shadow
                              else "simulation-status.json")
     def current_status(state: str) -> dict:
-        return ({"mode": "SIMULATION_ONLY_SIZING_COMPARISON",
-                 "baseline": sim.status(state), "dynamic": shadow.status(state)}
-                if shadow else sim.status(state))
+        if shadow:
+            base_st = sim.status(state)
+            return {
+                "mode": "SIMULATION_ONLY_SIZING_COMPARISON",
+                "paper_orders": base_st.get("paper_orders", []),
+                "baseline": base_st,
+                "dynamic": shadow.status(state),
+            }
+        return sim.status(state)
     halted = False
 
     def halt(*_: object) -> None:

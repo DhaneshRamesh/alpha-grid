@@ -1013,3 +1013,77 @@ def test_simulator_execution_fidelity_contract(tmp_path: Path) -> None:
 
     ledger.close()
 
+
+def test_paper_orders_serialized_in_simulation_status(tmp_path: Path) -> None:
+    """Every simulated PaperOrder created during a virtual run is serialized into top-level paper_orders."""
+    from quant.apps.live_simulation import save_status
+    import json
+
+    path = tmp_path / "paper_orders_test.jsonl"
+    ledger = Ledger(path, PORTFOLIO_VERSION)
+    sim = PortfolioSimulator(ledger, _universe())
+
+    # Initially empty paper_orders list
+    init_st = sim.status("OBSERVING")
+    assert "paper_orders" in init_st
+    assert init_st["paper_orders"] == []
+
+    start = datetime(2026, 11, 3, 9, 45, tzinfo=ZoneInfo("Asia/Kolkata"))
+
+    def ingest(minutes: int, quotes: dict[str, tuple[int, int, int]]) -> None:
+        when = start + timedelta(minutes=minutes)
+        sim.ingest(_portfolio_snapshot(when, quotes), int(when.timestamp() * 1_000_000_000))
+
+    base = (100_000_000_000, 100_010_000_000)
+    ingest(0, {"1": (*base, 1), "2": (*base, 1)})
+    ingest(15, {"1": (101_000_000_000, 101_010_000_000, 2), "2": (101_000_000_000, 101_010_000_000, 2)})
+
+    # Expect BUY paper orders
+    st_buy = sim.status("OBSERVING")
+    assert len(st_buy["paper_orders"]) == 2
+    for po in st_buy["paper_orders"]:
+        assert po["order_id"].startswith("VIRTUAL-BUY-")
+        assert po["side"] == "BUY"
+        assert isinstance(po["qty"], int) and po["qty"] > 0
+        assert po["filled_qty"] == po["qty"]
+        assert Decimal(po["limit_price"]) > 0
+        assert Decimal(po["fill_price"]) > 0
+        assert Decimal(po["reference_price"]) > 0
+        assert po["status"] == "FILLED"
+        assert isinstance(po["created_at"], str) and len(po["created_at"]) > 0
+
+    # Ingest price drop to trigger liquidation (SELL)
+    ingest(16, {"1": (80_000_000_000, 80_010_000_000, 3), "2": (80_000_000_000, 80_010_000_000, 3)})
+    st_sell = sim.status("OBSERVING")
+    assert len(st_sell["paper_orders"]) >= 4
+    sell_orders = [po for po in st_sell["paper_orders"] if po["side"] == "SELL"]
+    assert len(sell_orders) >= 2
+    for po in sell_orders:
+        assert po["order_id"].startswith("VIRTUAL-SELL-") or po["order_id"].startswith("VIRTUAL-REDUCE-")
+        assert po["side"] == "SELL"
+        assert isinstance(po["qty"], int) and po["qty"] > 0
+        assert Decimal(po["limit_price"]) > 0
+        assert Decimal(po["fill_price"]) > 0
+        assert Decimal(po["reference_price"]) > 0
+        assert po["status"] == "FILLED"
+        assert isinstance(po["created_at"], str) and len(po["created_at"]) > 0
+
+    # Verify save_status writes top-level paper_orders into status file
+    status_file = tmp_path / "simulation-status.json"
+    save_status(status_file, st_sell)
+    saved_doc = json.loads(status_file.read_text(encoding="utf-8"))
+    assert "paper_orders" in saved_doc
+    assert isinstance(saved_doc["paper_orders"], list)
+    assert len(saved_doc["paper_orders"]) == len(st_sell["paper_orders"])
+    assert saved_doc["actual_fills"] == 0
+    assert saved_doc["broker_orders"] == 0
+
+    # Verify recovery from ledger restores paper_orders identically
+    ledger.close()
+    rec_ledger = Ledger(path, PORTFOLIO_VERSION)
+    rec_sim = PortfolioSimulator(rec_ledger, _universe())
+    rec_st = rec_sim.status("OBSERVING")
+    assert len(rec_st["paper_orders"]) == len(st_sell["paper_orders"])
+    assert [p["order_id"] for p in rec_st["paper_orders"]] == [p["order_id"] for p in st_sell["paper_orders"]]
+    rec_ledger.close()
+

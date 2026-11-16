@@ -88,8 +88,11 @@ path permitted to present `TRADE_CANDIDATE` or `NO_TRADE` in the cockpit.
 `src/quant/apps/live_simulation.py::PortfolioSimulator` remains a separate
 virtual-reference accounting and diagnostic component: its momentum/exit
 statuses are explicitly namespaced (`VIRTUAL_*` or `OBSERVATION_*`) and cannot
-be presented as a trade call. `web/src/SimulationWorkspace.tsx` renders the
-authority and diagnostic in separate columns. `web/src/LiveMonitor.tsx` reads
+be presented as a trade call. Simulated `PaperOrder` instances created during virtual
+runs are tracked and serialized into a top-level `"paper_orders"` array in
+`simulation-status.json`, containing `order_id`, `symbol`, `side`, `qty`, `limit_price`,
+`fill_price`, `reference_price`, `status`, and `created_at` timestamp without live broker calls.
+`web/src/SimulationWorkspace.tsx` renders the authority and diagnostic in separate columns. `web/src/LiveMonitor.tsx` reads
 the last retained Rust paper decision, matching `VecDeque::push_back` order.
 The authority's conservative cost hurdle now includes the same residual
 friction term used by the virtual portfolio. This is an offline UI/decision

@@ -1,5 +1,19 @@
 # Context decision summaries
 
+## PaperOrder Virtual Serialization in Simulation Status — 2026-11-16 IST
+
+- **Requirement & Scope**:
+  - Serialized every simulated `PaperOrder` created during a virtual simulation run into a top-level `"paper_orders"` array in `simulation-status.json` (`.local/offline-dev/simulation-status.json` or external private dev target).
+  - Maintained strict `SIMULATION_ONLY · NO REAL ORDERS` boundary with zero live broker endpoints or real order execution.
+- **Implementation**:
+  - Added `to_dict()` to `PaperOrder` in `src/quant/apps/execution_safety.py`, serializing `order_id`, `symbol`, `side` ("BUY" / "SELL"), `qty`, `filled_qty`, `limit_price`, `fill_price`, `reference_price`, `status` ("FILLED"), `created_at` (ISO 8601 UTC timestamp), and `updated_at`.
+  - In `src/quant/apps/live_simulation.py`:
+    - `Simulator`: Instantiates `PaperOrder` on virtual `ENTRY` and `EXIT` events, serialized into `"paper_orders"` list in `status()`.
+    - `PortfolioSimulator`: Instantiates `PaperOrder` on virtual `BUY`, `REDUCE`, and `SELL` events, serialized into `"paper_orders"` list in `status()`.
+    - Preserves deterministic order state and re-hydrates `paper_orders` upon recovery from append-only ledger events on worker startup.
+    - `current_status()`: Ensures top-level `"paper_orders"` is exported in both standard and sizing-comparison shadow modes.
+- **Verification**: Verified with `tests/test_live_simulation.py` (`test_paper_orders_serialized_in_simulation_status`) and `tests/test_execution_safety.py` (`test_paper_order_serialization_to_dict`), along with 29 Node server tests and 64 Vitest tests.
+
 ## Ponytail Engineering Discipline & Simplicity Ladder Integration — 2026-11-16 IST
 
 - **Integration of Ponytail Skills**:

@@ -391,6 +391,21 @@ class PaperOrder:
         if reason:
             self.rejection_reason = reason
 
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "order_id": self.client_order_id,
+            "symbol": self.symbol,
+            "side": self.side,
+            "qty": self.shares,
+            "filled_qty": self.filled_shares,
+            "limit_price": str(self.limit_price),
+            "fill_price": str(self.avg_fill_price) if self.avg_fill_price > Decimal(0) else str(self.limit_price),
+            "reference_price": str(self.limit_price),
+            "status": self.state.value if hasattr(self.state, "value") else str(self.state),
+            "created_at": self.created_at_utc,
+            "updated_at": self.updated_at_utc,
+        }
+
 
 class MockBrokerEngine:
     """Deterministic in-memory mock broker engine.

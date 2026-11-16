@@ -344,3 +344,33 @@ def test_partial_orders_reserve_shared_limits(tmp_path: Path) -> None:
     assert blocked.action == "NO_TRADE" and order is None
     assert len(path.broker_engine.orders) == 3
 
+
+def test_paper_order_serialization_to_dict() -> None:
+    """PaperOrder serializes accurately into dictionary with order_id, symbol, side, qty, prices, status, and timestamps."""
+    order = PaperOrder(
+        client_order_id="test-order-123",
+        symbol="RELIANCE",
+        side="BUY",
+        shares=10,
+        filled_shares=10,
+        limit_price=Decimal("2500.50"),
+        avg_fill_price=Decimal("2500.50"),
+        state=OrderState.FILLED,
+        retries=0,
+        created_at_utc="2026-11-16T17:00:00+00:00",
+        updated_at_utc="2026-11-16T17:00:01+00:00",
+    )
+    d = order.to_dict()
+    assert d["order_id"] == "test-order-123"
+    assert d["symbol"] == "RELIANCE"
+    assert d["side"] == "BUY"
+    assert d["qty"] == 10
+    assert d["filled_qty"] == 10
+    assert d["limit_price"] == "2500.50"
+    assert d["fill_price"] == "2500.50"
+    assert d["reference_price"] == "2500.50"
+    assert d["status"] == "FILLED"
+    assert d["created_at"] == "2026-11-16T17:00:00+00:00"
+    assert d["updated_at"] == "2026-11-16T17:00:01+00:00"
+
+

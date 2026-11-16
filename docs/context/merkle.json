@@ -4,7 +4,7 @@
     "blob_rule": "SHA256(UTF8(\"blob\\0\" + content_sha256))",
     "tree_rule": "SHA256(UTF8(\"tree\\0\" + concat(kind + \"\\0\" + name + \"\\0\" + sha256 + \"\\n\")))",
     "scope": "Existing Git-tracked working files plus explicit supportFiles; excludes this manifest",
-    "root_sha256": "f6e5bfc1c1163c66b1fbb4fa9197af4a5c7450263c6b9a03bd5a996c60dd5a2a",
+    "root_sha256": "37997946715ee0ac0e174f072c4b9b48919b89fb661dbef795cedc0ab50671ca",
     "file_count": 367,
     "files": {
         ".agents/skills/ponytail-audit/SKILL.md": {
@@ -188,12 +188,12 @@
             "sha256": "05f5e6910bc6757eae365a4a1393430af768fa65ec1989be59ac636d3140b145"
         },
         "docs/context/DECISIONS.md": {
-            "content_sha256": "ee868f35830bbf2f3db2558a7f78986754dc8aeed425f92acfbbceddabc3d8f4",
-            "sha256": "fa741d01c94c226eb9ef5bbdd5f5fbcb651ffdcfc1d42f40368044a0b11c378d"
+            "content_sha256": "6bf1b57bd63f0e93939d08c5ed25f20be88ea4d5d8ad3ec3ae4eca9a4d2e9063",
+            "sha256": "ca03fc4b5710798a8ce44e59816fa958de44c529cd0a6e369ee856ba3a95b11b"
         },
         "docs/context/REPO_MAP.md": {
-            "content_sha256": "6f3c53f3796e609717e98c307b054a4c38807f7cd61eb0d342215d1f91fa216e",
-            "sha256": "8e87f5a91fba6959f3430f6e93e9f56943127422aa84c4d903fb0e4e7e2bb91d"
+            "content_sha256": "6a9b410970619b546a7677ea0e4e33a0890663ea797d8d0aee9271fc2c975aa4",
+            "sha256": "e8545ac4ddf957d20feafea65116d5f3da7c65af2a28d28e025c32b0a344520a"
         },
         "docs/cross-equity-adaptive-v2-2026-11-03.md": {
             "content_sha256": "f378be1e97de311bc533cfd86139b6531c7938410b4bc2428595c7dcc2c34d2e",
@@ -776,8 +776,8 @@
             "sha256": "1f430c327e583724e40e9690d8b3866d91ea357a65111e1f04d341e88437313a"
         },
         "src/quant/apps/execution_safety.py": {
-            "content_sha256": "d3a857df5ecc4572e0528434d9a2cd20e39dc138e9de07b3ecba3b9123fc4c94",
-            "sha256": "bc7c850791b07dae8abba532d83d920e7920e000828dcbedbbbabacb39289240"
+            "content_sha256": "4f50857edbb4698bf4df9b593eb270d9ea409b534ed770eadaa17665059cce8f",
+            "sha256": "d61539bf735ce62c588bb99918661ea279d16a5730fc223f07522ce3cf162056"
         },
         "src/quant/apps/exploratory_dhan_timing.py": {
             "content_sha256": "2b05ea8c12da2f1a69ab227c0b2a4033f8bfa02208ffbf2642de0a2840f35041",
@@ -816,8 +816,8 @@
             "sha256": "237356dacf6b5c48f86e8cb74b072ceec950f265f719c3f95b3a421c8f1f4353"
         },
         "src/quant/apps/live_simulation.py": {
-            "content_sha256": "32a9af3887e3cd7e1be0a9ed2448a40926e21b5a3ccd27f4eef724a2a15ffcb6",
-            "sha256": "fcf982084bc1bcd6e613d2494bb6ac7dfb597b9b06fce6f28a533649afeadbc9"
+            "content_sha256": "e3b50cdd59b39e4ab7fa73aebf17e14aeebb50f4a152fb225e7798c3064fe491",
+            "sha256": "692e2c23452882fd2198f671af1d54c1b951758f80d00ddadfd95a38610618b7"
         },
         "src/quant/apps/local_training_worker.py": {
             "content_sha256": "6587502c1f429f77c31a1d484bfe9815591c2bbb59c533e23adbeb06405be0d6",
@@ -1064,8 +1064,8 @@
             "sha256": "a6f462beeffc0f1013f4fe11f3ef77b62e5a5de18f3e42c333ceab896b1c208d"
         },
         "tests/test_execution_safety.py": {
-            "content_sha256": "b05ec6679e09b5543b61a8c5f6ca35cce8f69432ee9ebb52cd53696c03021ea8",
-            "sha256": "8283d53befdfd7e1e294f197eca9dceb54c4f6bb48c6f2e2f815d065071628aa"
+            "content_sha256": "7fef78e0038dd19836d5516c208008f70bbbe16de33c386cb000c8e9b7ad5ab3",
+            "sha256": "8bd187514a2637f6b675b3909b85c1ddab2a1958272c930d0ce69752aad73198"
         },
         "tests/test_exploratory_dhan_timing.py": {
             "content_sha256": "88da88cff78957ec86ee4e0d69e6354c6cf8f7434c800b13a2dfa0df5c4e90d6",
@@ -1132,8 +1132,8 @@
             "sha256": "c6dedcbf09c5ad34baba970c2e2ee2f68f1401fa81b7f9713e4287a421fcbd4e"
         },
         "tests/test_live_simulation.py": {
-            "content_sha256": "a3316e4abc7cbb581c9de6ea09e687914a116dc5f87e644d802b814f62f404db",
-            "sha256": "7ce2076d1c9882c10e18189bdd9a96c31811c9d422926edd41b74cb96b7600c8"
+            "content_sha256": "9d92920c08a6909d89f5d07e9a99bc4330894e9e13efc18a13af29e75c77ebd0",
+            "sha256": "72d2e7f8de0787a89630efbc05d6eb13004ed3a6fa86d63424f02727255de949"
         },
         "tests/test_local_training_worker.py": {
             "content_sha256": "66de20bc5eb1e6eb8481bf0866c491e3dbd8caf11bdfc546316c63e2e9aa8886",
@@ -1478,7 +1478,7 @@
     },
     "directories": {
         ".": {
-            "sha256": "f6e5bfc1c1163c66b1fbb4fa9197af4a5c7450263c6b9a03bd5a996c60dd5a2a",
+            "sha256": "37997946715ee0ac0e174f072c4b9b48919b89fb661dbef795cedc0ab50671ca",
             "children": [
                 {
                     "name": ".agents",
@@ -1523,7 +1523,7 @@
                 {
                     "name": "docs",
                     "kind": "tree",
-                    "sha256": "75847d3ec13653e695fb90d6034564932f3e5ac52ef622a23d73c945ac7a64ee"
+                    "sha256": "604de50267b8c44d28e736cedf4a3a0eb256059ac5e7427ce78085406d36c4a5"
                 },
                 {
                     "name": "infra",
@@ -1548,12 +1548,12 @@
                 {
                     "name": "src",
                     "kind": "tree",
-                    "sha256": "08d33e502dbec15ebef90d98dc0c31d910a6b7a2fa7721767386286065ac56fa"
+                    "sha256": "e944b9f633c8ff7d9490ede921c52f00575e54dce3a0e7584f1567c60f7c2d5e"
                 },
                 {
                     "name": "tests",
                     "kind": "tree",
-                    "sha256": "b5ba5b069f1e9ffdeaa94ad8b63341c925f729ab1b6224ee2cef42044b55f061"
+                    "sha256": "4990667236f35ff542aa688bf38137364625db53ef9c0e6c42bd5a0f4f19b9e6"
                 },
                 {
                     "name": "tools",
@@ -1688,7 +1688,7 @@
             ]
         },
         "docs": {
-            "sha256": "75847d3ec13653e695fb90d6034564932f3e5ac52ef622a23d73c945ac7a64ee",
+            "sha256": "604de50267b8c44d28e736cedf4a3a0eb256059ac5e7427ce78085406d36c4a5",
             "children": [
                 {
                     "name": "benchmarks",
@@ -1698,7 +1698,7 @@
                 {
                     "name": "context",
                     "kind": "tree",
-                    "sha256": "5e2a5355c5c07eaf4becab417d74ee04adba02d13cc42470086ccf024924ccde"
+                    "sha256": "3e1974b49293c6111d8c2d0494996e7d822a3781a491ab49095a97814c855416"
                 },
                 {
                     "name": "cross-equity-adaptive-v2-2026-11-03.md",
@@ -2088,17 +2088,17 @@
             ]
         },
         "docs/context": {
-            "sha256": "5e2a5355c5c07eaf4becab417d74ee04adba02d13cc42470086ccf024924ccde",
+            "sha256": "3e1974b49293c6111d8c2d0494996e7d822a3781a491ab49095a97814c855416",
             "children": [
                 {
                     "name": "DECISIONS.md",
                     "kind": "blob",
-                    "sha256": "fa741d01c94c226eb9ef5bbdd5f5fbcb651ffdcfc1d42f40368044a0b11c378d"
+                    "sha256": "ca03fc4b5710798a8ce44e59816fa958de44c529cd0a6e369ee856ba3a95b11b"
                 },
                 {
                     "name": "REPO_MAP.md",
                     "kind": "blob",
-                    "sha256": "8e87f5a91fba6959f3430f6e93e9f56943127422aa84c4d903fb0e4e7e2bb91d"
+                    "sha256": "e8545ac4ddf957d20feafea65116d5f3da7c65af2a28d28e025c32b0a344520a"
                 }
             ]
         },
@@ -2843,17 +2843,17 @@
             ]
         },
         "src": {
-            "sha256": "08d33e502dbec15ebef90d98dc0c31d910a6b7a2fa7721767386286065ac56fa",
+            "sha256": "e944b9f633c8ff7d9490ede921c52f00575e54dce3a0e7584f1567c60f7c2d5e",
             "children": [
                 {
                     "name": "quant",
                     "kind": "tree",
-                    "sha256": "5bb0c1743155eed7109a4663c6fc21661d375c1a8d5cd0dc58ad4582e4b041c1"
+                    "sha256": "d76f10c96a6402a08797c17023fb3b5a21f49436ec8baec200c9244232c53915"
                 }
             ]
         },
         "src/quant": {
-            "sha256": "5bb0c1743155eed7109a4663c6fc21661d375c1a8d5cd0dc58ad4582e4b041c1",
+            "sha256": "d76f10c96a6402a08797c17023fb3b5a21f49436ec8baec200c9244232c53915",
             "children": [
                 {
                     "name": "__init__.py",
@@ -2868,7 +2868,7 @@
                 {
                     "name": "apps",
                     "kind": "tree",
-                    "sha256": "743388918f6282b2a59be70391ab206d54088a691f2f6cadf1cd445e87417c19"
+                    "sha256": "62bdb64dc195f1a1e44bcb780f85e60ad462663ff4748c3bbcbeb3c77704ae87"
                 },
                 {
                     "name": "config.py",
@@ -2983,7 +2983,7 @@
             ]
         },
         "src/quant/apps": {
-            "sha256": "743388918f6282b2a59be70391ab206d54088a691f2f6cadf1cd445e87417c19",
+            "sha256": "62bdb64dc195f1a1e44bcb780f85e60ad462663ff4748c3bbcbeb3c77704ae87",
             "children": [
                 {
                     "name": "__init__.py",
@@ -3048,7 +3048,7 @@
                 {
                     "name": "execution_safety.py",
                     "kind": "blob",
-                    "sha256": "bc7c850791b07dae8abba532d83d920e7920e000828dcbedbbbabacb39289240"
+                    "sha256": "d61539bf735ce62c588bb99918661ea279d16a5730fc223f07522ce3cf162056"
                 },
                 {
                     "name": "exploratory_dhan_timing.py",
@@ -3098,7 +3098,7 @@
                 {
                     "name": "live_simulation.py",
                     "kind": "blob",
-                    "sha256": "fcf982084bc1bcd6e613d2494bb6ac7dfb597b9b06fce6f28a533649afeadbc9"
+                    "sha256": "692e2c23452882fd2198f671af1d54c1b951758f80d00ddadfd95a38610618b7"
                 },
                 {
                     "name": "local_training_worker.py",
@@ -3308,7 +3308,7 @@
             ]
         },
         "tests": {
-            "sha256": "b5ba5b069f1e9ffdeaa94ad8b63341c925f729ab1b6224ee2cef42044b55f061",
+            "sha256": "4990667236f35ff542aa688bf38137364625db53ef9c0e6c42bd5a0f4f19b9e6",
             "children": [
                 {
                     "name": "test_acquisition_cli.py",
@@ -3418,7 +3418,7 @@
                 {
                     "name": "test_execution_safety.py",
                     "kind": "blob",
-                    "sha256": "8283d53befdfd7e1e294f197eca9dceb54c4f6bb48c6f2e2f815d065071628aa"
+                    "sha256": "8bd187514a2637f6b675b3909b85c1ddab2a1958272c930d0ce69752aad73198"
                 },
                 {
                     "name": "test_exploratory_dhan_timing.py",
@@ -3503,7 +3503,7 @@
                 {
                     "name": "test_live_simulation.py",
                     "kind": "blob",
-                    "sha256": "7ce2076d1c9882c10e18189bdd9a96c31811c9d422926edd41b74cb96b7600c8"
+                    "sha256": "72d2e7f8de0787a89630efbc05d6eb13004ed3a6fa86d63424f02727255de949"
                 },
                 {
                     "name": "test_local_training_worker.py",
