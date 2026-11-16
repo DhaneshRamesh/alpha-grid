@@ -62,6 +62,44 @@ def published_intraday_fees(buy: Decimal, sell: Decimal) -> dict[str, str]:
     return {key: str(value) for key, value in parts.items()}
 
 
+def published_overnight_fees(buy: Decimal, sell: Decimal) -> dict[str, str]:
+    """Current published NSE cash-delivery (overnight) components, approximate contract note.
+
+    Delivery schedule (NSE equity cash delivery on Dhan):
+    - Brokerage: INR 0.00
+    - STT: 0.1% on buy leg and 0.1% on sell leg (each rounded to nearest rupee)
+    - Stamp duty: 0.015% on buy leg (rounded to nearest rupee)
+    - Exchange turnover: 0.0030699% of turnover (rounded to paise)
+    - SEBI turnover: 0.0001% of turnover (rounded to paise)
+    - IPFT: 0.000000001 of turnover (rounded to paise)
+    - DP charges: INR 12.50 on sell leg (debit from demat) if sell > 0
+    - GST: 18% on (brokerage + transaction + sebi + ipft + dp)
+    """
+    turnover = buy + sell
+    brokerage = Decimal("0.00")
+    transaction = _paise(turnover * Decimal("0.000030699"))
+    sebi = _paise(turnover * Decimal("0.000001"))
+    ipft = _paise(turnover * Decimal("0.000000001"))
+    dp = Decimal("12.50") if sell > Decimal("0") else Decimal("0.00")
+    gst = _paise((brokerage + transaction + sebi + ipft + dp) * Decimal("0.18"))
+    stt_buy = _whole(buy * Decimal("0.001"))
+    stt_sell = _whole(sell * Decimal("0.001"))
+    stt = stt_buy + stt_sell
+    stamp = _whole(buy * Decimal("0.00015"))
+    parts = {
+        "brokerage": brokerage,
+        "nse_transaction": transaction,
+        "sebi": sebi,
+        "ipft": ipft,
+        "dp": dp,
+        "gst": gst,
+        "stt": stt,
+        "stamp": stamp,
+    }
+    parts["total"] = sum(parts.values(), Decimal(0))
+    return {key: str(value) for key, value in parts.items()}
+
+
 def _session_bars(
     bars: tuple[HistoricalBar, ...], symbol: str, security_id: str
 ) -> dict[str, dict[time, HistoricalBar]]:

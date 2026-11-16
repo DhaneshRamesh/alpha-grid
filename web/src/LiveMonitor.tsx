@@ -182,7 +182,9 @@ export default function LiveMonitor({
       };
     }
 
-    const latestLiveDecision: WirePaperDecision | undefined = snapshot?.paper?.recent_decisions?.[0];
+    const recentLiveDecisions = snapshot?.paper?.recent_decisions ?? [];
+    const latestLiveDecision: WirePaperDecision | undefined =
+      recentLiveDecisions.length > 0 ? recentLiveDecisions[recentLiveDecisions.length - 1] : undefined;
     if (latestLiveDecision) {
       if (latestLiveDecision.action === "NO_TRADE") {
         return {

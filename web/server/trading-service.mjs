@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { existsSync } from "node:fs";
+import { existsSync, unlinkSync } from "node:fs";
 import { mkdir, readFile, readdir, rename, open, stat, lstat, statfs, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,6 +87,47 @@ export async function saveSettings(path, settings) {
   }
   await rename(temp, path);
   return { ...validated, updatedAt };
+}
+
+export async function readSimulationControl(controlPath) {
+  try {
+    const raw = await readFile(controlPath, "utf8");
+    const stored = JSON.parse(raw);
+    return {
+      schema_version: "alpha-grid-simulation-control-v1",
+      enabled: Boolean(stored?.enabled),
+      updated_at: stored?.updated_at ?? null,
+    };
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return {
+        schema_version: "alpha-grid-simulation-control-v1",
+        enabled: false,
+        updated_at: null,
+      };
+    }
+    throw error;
+  }
+}
+
+export async function saveSimulationControl(controlPath, { enabled }) {
+  const updated_at = new Date().toISOString();
+  const payload = {
+    schema_version: "alpha-grid-simulation-control-v1",
+    enabled: Boolean(enabled),
+    updated_at,
+  };
+  await mkdir(dirname(controlPath), { recursive: true });
+  const temp = `${controlPath}.${process.pid}.tmp`;
+  const handle = await open(temp, "wx", 0o600);
+  try {
+    await handle.writeFile(JSON.stringify(payload, null, 2) + "\n");
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+  await rename(temp, controlPath);
+  return payload;
 }
 
 function send(response, status, body) {
@@ -1157,6 +1198,211 @@ export function createTradingService(
   let restSnapshotError = null;
   const archivedBySymbol = new Map();
   let all25Archive = { state: "STARTING", instruments: 0, bars: 0 };
+
+  const simulationControlPath = simulationDir
+    ? resolve(simulationDir, "simulation-control.json")
+    : settingsPath
+      ? resolve(dirname(settingsPath), "simulation-control.json")
+      : null;
+
+  let simulationWorkerProcess = null;
+  let simulationWorkerState = "DISABLED";
+  let simulationWorkerError = null;
+
+  function startSimulationWorker() {
+    if (
+      simulationWorkerProcess &&
+      !simulationWorkerProcess.killed &&
+      simulationWorkerProcess.exitCode === null
+    ) {
+      return simulationWorkerProcess;
+    }
+    if (!simulationDir) return null;
+
+    try {
+      unlinkSync(resolve(simulationDir, "stop-requested"));
+    } catch {}
+
+    simulationWorkerState = "STARTING";
+    simulationWorkerError = null;
+
+    const python = process.env.ALPHA_GRID_PYTHON ?? resolve(projectRoot, ".venv/bin/python");
+    const args = ["-m", "quant.apps.live_simulation", "--portfolio-v2", "--private-dir", simulationDir];
+
+    try {
+      const child = spawn(python, args, {
+        cwd: projectRoot,
+        env: {
+          ...process.env,
+          ALPHA_GRID_UI_SESSION_SECRET: sessionSecret ?? "alpha-grid-session-secret-local",
+          PYTHONPATH: resolve(projectRoot, "src"),
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      simulationWorkerProcess = child;
+      child.on("spawn", () => {
+        simulationWorkerState = "RUNNING";
+      });
+      child.on("error", (err) => {
+        simulationWorkerProcess = null;
+        simulationWorkerState = "FAILED";
+        simulationWorkerError = err.message;
+      });
+      child.on("close", (code) => {
+        simulationWorkerProcess = null;
+        if (code !== 0 && simulationWorkerState !== "STOPPED") {
+          simulationWorkerState = "FAILED";
+          simulationWorkerError = `Simulation worker exited with code ${code}`;
+        } else {
+          simulationWorkerState = "STOPPED";
+        }
+      });
+      return child;
+    } catch (err) {
+      simulationWorkerState = "FAILED";
+      simulationWorkerError = err.message;
+      return null;
+    }
+  }
+
+  async function stopSimulationWorker() {
+    simulationWorkerState = "STOPPED";
+    if (simulationDir) {
+      const file = resolve(simulationDir, "stop-requested");
+      const handle = await open(file, "wx", 0o600).catch((error) => {
+        if (error.code === "EEXIST") return null;
+        throw error;
+      });
+      if (handle) {
+        await handle.sync();
+        await handle.close();
+      }
+    }
+    if (
+      simulationWorkerProcess &&
+      !simulationWorkerProcess.killed &&
+      simulationWorkerProcess.exitCode === null
+    ) {
+      try {
+        simulationWorkerProcess.kill("SIGTERM");
+      } catch {}
+    }
+  }
+
+  async function getSimulationControlState() {
+    let enabled = false;
+    let updatedAt = null;
+    if (simulationControlPath) {
+      try {
+        const ctrl = await readSimulationControl(simulationControlPath);
+        enabled = ctrl.enabled;
+        updatedAt = ctrl.updated_at;
+      } catch {}
+    }
+
+    if (!enabled) {
+      return {
+        schema_version: "alpha-grid-simulation-control-v1",
+        status: "SIMULATION DISABLED",
+        enabled: false,
+        system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+        stale_data_paused: false,
+        updated_at: updatedAt,
+      };
+    }
+
+    let liveStatus = null;
+    if (simulationDir) {
+      try {
+        const file = resolve(simulationDir, "simulation-status.json");
+        const info = await stat(file);
+        if (info.isFile() && Date.now() - info.mtimeMs <= 10000) {
+          liveStatus = JSON.parse(await readFile(file, "utf8"));
+        }
+      } catch {}
+    }
+
+    if (simulationWorkerState === "FAILED") {
+      return {
+        schema_version: "alpha-grid-simulation-control-v1",
+        status: "FAILED",
+        enabled: true,
+        system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+        stale_data_paused: false,
+        error: simulationWorkerError ?? "Simulation worker encountered a fatal error",
+        updated_at: updatedAt,
+      };
+    }
+
+    if (liveStatus) {
+      if (liveStatus.state === "STOPPED") {
+        return {
+          schema_version: "alpha-grid-simulation-control-v1",
+          status: simulationWorkerState === "STARTING" ? "STARTING" : "SIMULATION DISABLED",
+          enabled: simulationWorkerState === "STARTING",
+          system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+          stale_data_paused: false,
+          updated_at: updatedAt,
+        };
+      }
+      const stateStr = typeof liveStatus.state === "string" ? liveStatus.state : "";
+      const isStale = Boolean(
+        liveStatus.stale ||
+        stateStr.startsWith("SIMULATION_PAUSED") ||
+        stateStr.startsWith("WAITING_") ||
+        stateStr === "GATEWAY_UNAVAILABLE" ||
+        stateStr === "MARKET_CLOSED"
+      );
+      return {
+        schema_version: "alpha-grid-simulation-control-v1",
+        status: "SIMULATION ENABLED",
+        enabled: true,
+        system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+        stale_data_paused: isStale,
+        worker_state: stateStr,
+        updated_at: updatedAt,
+      };
+    }
+
+    if (simulationWorkerState === "STARTING") {
+      return {
+        schema_version: "alpha-grid-simulation-control-v1",
+        status: "STARTING",
+        enabled: true,
+        system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+        stale_data_paused: false,
+        updated_at: updatedAt,
+      };
+    }
+
+    if (simulationWorkerProcess && !simulationWorkerProcess.killed && simulationWorkerProcess.exitCode === null) {
+      return {
+        schema_version: "alpha-grid-simulation-control-v1",
+        status: "SIMULATION ENABLED",
+        enabled: true,
+        system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+        stale_data_paused: false,
+        updated_at: updatedAt,
+      };
+    }
+
+    return {
+      schema_version: "alpha-grid-simulation-control-v1",
+      status: "STARTING",
+      enabled: true,
+      system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+      stale_data_paused: false,
+      updated_at: updatedAt,
+    };
+  }
+
+  if (simulationControlPath) {
+    readSimulationControl(simulationControlPath).then((ctrl) => {
+      if (ctrl.enabled) {
+        startSimulationWorker();
+      }
+    }).catch(() => {});
+  }
   async function warmArchivedUniverse() {
     if (!simulationDir || !universePath) return;
     try {
@@ -1551,12 +1797,15 @@ export function createTradingService(
       if (path === "/trade/simulation" && request.method === "GET") {
         if (!(await verifySession(request.headers.cookie)))
           return send(response, 401, { error: "Cockpit session required" });
+        const controlState = await getSimulationControlState();
         if (simulationDir) {
           try {
             const file = resolve(simulationDir, "simulation-status.json");
             const info = await stat(file);
-            if (info.isFile() && Date.now() - info.mtimeMs <= 5000)
-              return send(response, 200, JSON.parse(await readFile(file, "utf8")));
+            if (info.isFile() && Date.now() - info.mtimeMs <= 5000) {
+              const data = JSON.parse(await readFile(file, "utf8"));
+              return send(response, 200, { ...data, simulation_control: controlState });
+            }
           } catch {
             // Active simulation status unavailable, fallback to offline replay status
           }
@@ -1564,11 +1813,70 @@ export function createTradingService(
         try {
           const p = resolve(projectRoot, "data/telemetry/offline_simulation_status.json");
           const data = JSON.parse(await readFile(p, "utf8"));
-          return send(response, 200, data);
+          return send(response, 200, { ...data, simulation_control: controlState });
         } catch {
           return send(response, 503, { error: "Simulation worker unavailable" });
         }
       }
+      if (path === "/trade/simulation/control" && request.method === "GET") {
+        if (!(await verifySession(request.headers.cookie)))
+          return send(response, 401, { error: "Cockpit session required" });
+        return send(response, 200, await getSimulationControlState());
+      }
+      if (path === "/trade/simulation/control" && request.method === "POST") {
+        if (
+          origin !== "http://127.0.0.1:5173" ||
+          !(await verifySession(request.headers.cookie))
+        )
+          return send(response, 403, { error: "Cockpit session required" });
+        if (!simulationControlPath)
+          return send(response, 503, { error: "Simulation storage unavailable" });
+
+        let body = {};
+        try {
+          let raw = "";
+          for await (const chunk of request) {
+            raw += chunk.toString("utf8");
+            if (raw.length > 4096) return send(response, 413, { error: "Request too large" });
+          }
+          if (raw.trim()) body = JSON.parse(raw);
+        } catch {
+          return send(response, 400, { error: "Invalid JSON body" });
+        }
+
+        // Hard Invariant: Reject any attempt to enable real orders or broker routes
+        if (
+          body.broker ||
+          body.broker_orders ||
+          body.live_trading ||
+          body.real_trading ||
+          body.replicate_to_real_trading ||
+          body.orders ||
+          body.live_orders ||
+          body.account_mutation
+        ) {
+          return send(response, 400, {
+            error: "BROKER_EXECUTION_PROHIBITED",
+            system_mode: "SIMULATION_ONLY · NO REAL ORDERS",
+            message: "Alpha Grid is strictly SIMULATION_ONLY. Real broker orders and live execution cannot be enabled.",
+          });
+        }
+
+        const shouldEnable = Boolean(body.enabled ?? (body.action === "enable"));
+        await saveSimulationControl(simulationControlPath, { enabled: shouldEnable });
+
+        if (shouldEnable) {
+          if (simulationDir) {
+            await unlink(resolve(simulationDir, "stop-requested")).catch(() => {});
+          }
+          startSimulationWorker();
+        } else {
+          await stopSimulationWorker();
+        }
+
+        return send(response, 200, await getSimulationControlState());
+      }
+
       if (path === "/trade/simulation/decisions" && request.method === "GET") {
         if (!(await verifySession(request.headers.cookie)))
           return send(response, 401, { error: "Cockpit session required" });
@@ -1645,6 +1953,10 @@ export function createTradingService(
           return send(response, 403, { error: "Cockpit session required" });
         if (!simulationDir)
           return send(response, 503, { error: "Simulation worker unavailable" });
+        if (simulationControlPath) {
+          await saveSimulationControl(simulationControlPath, { enabled: false }).catch(() => {});
+        }
+        await stopSimulationWorker();
         const file = resolve(simulationDir, "stop-requested");
         const handle = await open(file, "wx", 0o600).catch((error) => {
           if (error.code === "EEXIST") return null;
@@ -1867,6 +2179,11 @@ export function createTradingService(
       server.on("close", () => clearInterval(timer));
     });
   }
+  server.on("close", () => {
+    if (simulationWorkerProcess && !simulationWorkerProcess.killed) {
+      try { simulationWorkerProcess.kill("SIGTERM"); } catch {}
+    }
+  });
   return server;
 }
 

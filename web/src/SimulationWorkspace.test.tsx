@@ -135,4 +135,50 @@ describe("offline trading simulator view", () => {
       screen.getByRole("img", { name: "Virtual equity curve" }),
     ).toBeTruthy();
   });
+
+  it("keeps a virtual proxy-positive observation separate from the trade authority", async () => {
+    const live = {
+      schema_version: "alpha-grid-live-portfolio-simulation-v2",
+      state: "OBSERVING",
+      feed_status: "LIVE",
+      universe_count: 25,
+      cash_inr: "20000.00",
+      equity_inr: "20000.00",
+      max_drawdown_inr: "0.00",
+      position: null,
+      trades: [],
+      decisions: [],
+      observed_quotes: [],
+      opportunity_radar: [{
+        symbol: "RELIANCE", security_id: "2885", bid_inr: "2885.00", ask_inr: "2885.50",
+        spread_bps: "1.73", momentum_bps: "12.00", book_imbalance: "0.00",
+        status: "VIRTUAL_PROXY_POSITIVE", shares_held: 0, entry_price_inr: null,
+        unrealized_pnl_inr: "0.00", unrealized_pnl_bps: "0.00", age_seconds: 0,
+        authority: {
+          decision: "NO_TRADE",
+          reason: "MODEL_STAGE3_REJECTED: Predeclared economic acceptance criteria unmet",
+        },
+      }],
+      equity_curve: [],
+      rejected_count: 1,
+      ledger_events: 0,
+      decision_authority: {
+        name: "OpportunityRecord",
+        version: "alpha-grid-opportunity-record-v1",
+        trade_authorized: false,
+        rule: "Only authority TRADE_CANDIDATE may be presented as a trade call",
+      },
+    };
+    vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve(
+      url === "/trade/simulation"
+        ? { ok: true, json: async () => live }
+        : { ok: false, json: async () => null },
+    )));
+    try {
+      render(<SimulationWorkspace historical={null} />);
+      await waitFor(() => expect(screen.getByText("🚫 NO TRADE")).toBeTruthy());
+      expect(screen.getByText(/PROXY POSITIVE · NOT A TRADE CALL/)).toBeTruthy();
+      expect(screen.queryByText(/BUY TRIGGER READY/)).toBeNull();
+    } finally { vi.unstubAllGlobals(); }
+  });
 });

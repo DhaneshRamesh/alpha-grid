@@ -61,7 +61,18 @@ type LiveSimulation = {
     unrealized_pnl_bps: string;
     age_seconds?: number;
     receive_time_ist?: string;
+    authority?: {
+      decision: string;
+      reason: string;
+      decision_reasons?: string[];
+    };
   }[];
+  decision_authority?: {
+    name: string;
+    version: string;
+    trade_authorized: boolean;
+    rule: string;
+  };
   equity_curve: {
     day: string;
     virtual_equity_inr?: string;
@@ -323,6 +334,13 @@ export default function SimulationWorkspace({
   const [live, setLive] = useState<LiveSimulation | null>(null);
   const [stopRequested, setStopRequested] = useState(false);
   const [stopError, setStopError] = useState("");
+  const [simControl, setSimControl] = useState<{
+    status: "SIMULATION ENABLED" | "SIMULATION DISABLED" | "STARTING" | "FAILED";
+    enabled: boolean;
+    system_mode: "SIMULATION_ONLY · NO REAL ORDERS";
+    stale_data_paused: boolean;
+  } | null>(null);
+  const [simBusy, setSimBusy] = useState(false);
   const [radarFilter, setRadarFilter] = useState<string>("ALL");
   const [radarSearch, setRadarSearch] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"live" | "radar" | "trades" | "research">("live");
@@ -335,14 +353,18 @@ export default function SimulationWorkspace({
         cache: "no-store",
       })
         .then((response) => (response.ok ? response.json() : null))
-        .then((value: LiveSimulation | null) => {
-          if (active)
+        .then((value: (LiveSimulation & { simulation_control?: any }) | null) => {
+          if (active) {
             setLive(
               value?.schema_version === "alpha-grid-live-simulation-v1" ||
                 value?.schema_version === "alpha-grid-live-portfolio-simulation-v2"
                 ? value
                 : null,
             );
+            if (value?.simulation_control) {
+              setSimControl(value.simulation_control);
+            }
+          }
         })
         .catch(() => {
           if (active) setLive(null);
@@ -355,6 +377,31 @@ export default function SimulationWorkspace({
       window.clearInterval(timer);
     };
   }, []);
+
+  async function toggleSimulation() {
+    if (simBusy) return;
+    setSimBusy(true);
+    setStopError("");
+    const target = !(simControl?.enabled ?? (live?.state === "OBSERVING" || live?.state?.startsWith("SIMULATION_PAUSED")));
+    try {
+      const response = await fetch("/trade/simulation/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: target }),
+      });
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error ?? "Failed to toggle simulation");
+      }
+      const updated = await response.json();
+      setSimControl(updated);
+      setStopRequested(!target);
+    } catch (err) {
+      setStopError(err instanceof Error ? err.message : "Failed to toggle simulation");
+    } finally {
+      setSimBusy(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -443,10 +490,10 @@ export default function SimulationWorkspace({
         item.symbol.toLowerCase().includes(radarSearch.toLowerCase()) ||
         item.security_id.includes(radarSearch);
       if (!matchSearch) return false;
-      if (radarFilter === "ACTIVE") return item.status === "OPEN_POSITION";
-      if (radarFilter === "CANDIDATE") return item.status === "BUY_CANDIDATE";
-      if (radarFilter === "MONITORING") return item.status === "MONITORING";
-      if (radarFilter === "SPREAD_FILTERED") return item.status === "SPREAD_FILTERED";
+      if (radarFilter === "ACTIVE") return item.status === "VIRTUAL_POSITION_OPEN";
+      if (radarFilter === "CANDIDATE") return item.status === "VIRTUAL_PROXY_POSITIVE";
+      if (radarFilter === "MONITORING") return item.status === "OBSERVATION_MONITORING";
+      if (radarFilter === "SPREAD_FILTERED") return item.status === "OBSERVATION_SPREAD_FILTERED";
       return true;
     });
   }, [live?.opportunity_radar, radarFilter, radarSearch]);
@@ -501,7 +548,8 @@ export default function SimulationWorkspace({
           </h1>
           <p>
             Virtual capital and reference close prices from verified Dhan
-            history. No fills, paper intents or broker orders.
+            history. Verified bid/ask observations serve as hypothetical execution references;
+            no guaranteed fills. Missing evidence stays UNKNOWN.
           </p>
         </div>
       </div>
@@ -546,6 +594,25 @@ export default function SimulationWorkspace({
       <section className="panel" aria-label="Persistent live simulation">
         <div className="panel-head">
           <div>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", marginBottom: "0.5rem" }}>
+              <span className="chip alert" style={{ background: "#78350f", color: "#fef3c7", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold" }}>
+                SIMULATION_ONLY · NO REAL ORDERS
+              </span>
+              <span className="chip" style={{ background: "#1e293b", color: "#94a3b8", padding: "2px 8px", borderRadius: "4px", fontSize: "11px" }}>
+                EXECUTION FIDELITY: Touch quotes (ASK entry, BID exit) · NOT guaranteed fills · Missing evidence stays UNKNOWN
+              </span>
+              <strong style={{
+                fontSize: "13px",
+                color: (simControl?.status ?? (live?.state === "OBSERVING" ? "SIMULATION ENABLED" : "SIMULATION DISABLED")) === "SIMULATION ENABLED" ? "#4ade80" : simControl?.status === "STARTING" ? "#facc15" : simControl?.status === "FAILED" ? "#ef4444" : "#9ca3af"
+              }}>
+                {simControl?.status ?? (live?.state === "OBSERVING" ? "SIMULATION ENABLED" : "SIMULATION DISABLED")}
+              </strong>
+              {(simControl?.stale_data_paused || live?.stale || (live?.state && live.state.startsWith("SIMULATION_PAUSED"))) && (
+                <span className="stale-status" style={{ color: "#f59e0b", fontSize: "11px", fontWeight: "bold" }}>
+                  (stale-data-paused)
+                </span>
+              )}
+            </div>
             <div className="eyebrow">
               {live?.feed_status === "OBSERVING" && live?.last_quote_age_seconds !== undefined && live?.last_quote_age_seconds !== null ? (
                 <span style={{ color: "#10b981", fontWeight: 700 }}>
@@ -564,17 +631,17 @@ export default function SimulationWorkspace({
           </div>
           <button
             type="button"
-            onClick={stop}
-            disabled={stopRequested || !live}
+            onClick={() => void toggleSimulation()}
+            disabled={simBusy}
             style={{
-              background: stopRequested ? "#374151" : "#b91c1c",
+              background: (simControl?.enabled ?? (live?.state === "OBSERVING")) ? "#b91c1c" : "#166534",
               color: "#fff",
               padding: "0.5rem 1rem",
               borderRadius: "4px",
-              cursor: stopRequested ? "not-allowed" : "pointer",
+              cursor: simBusy ? "not-allowed" : "pointer",
             }}
           >
-            {stopRequested ? "Stopping…" : "Stop local session"}
+            {simBusy ? "Updating…" : (simControl?.enabled ?? (live?.state === "OBSERVING")) ? "Disable Simulation" : "Enable Simulation"}
           </button>
         </div>
         {stopError && <p role="status" style={{ color: "#ef4444" }}>{stopError}</p>}
@@ -630,7 +697,7 @@ export default function SimulationWorkspace({
                   {inr(realizedNet)}
                 </div>
                 <small style={{ color: "#9ca3af" }}>
-                  {live.trades.length} closed trade{live.trades.length === 1 ? "" : "s"}
+                  {live.trades?.length ?? 0} closed trade{(live.trades?.length ?? 0) === 1 ? "" : "s"}
                 </small>
               </div>
 
@@ -705,11 +772,11 @@ export default function SimulationWorkspace({
                   }}
                 >
                   <p style={{ margin: 0, fontWeight: 500, color: "#9ca3af" }}>
-                    🔭 Scanning 25 Liquid NSE Equities · Awaiting Next Valid Breakout
+                    🔭 Recording virtual-simulation diagnostics across 25 NSE equities
                   </p>
                   <small style={{ color: "#6b7280" }}>
-                    The simulator continuously monitors L2 book imbalance and spread every second.
-                    When net momentum overcomes friction and spread, positions trigger automatically.
+                    Proxy-positive observations are research diagnostics. Only the OpportunityRecord authority
+                    can issue a trade candidate; it is currently NO TRADE.
                   </small>
                 </div>
               )}
@@ -721,10 +788,10 @@ export default function SimulationWorkspace({
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
                   <div>
                     <h3 style={{ margin: 0, fontSize: "1.1rem" }}>
-                      ◈ Live Opportunity Radar — 25 NSE Cash Equities
+                      ◈ Live Observation Radar — 25 NSE Cash Equities
                     </h3>
                     <small style={{ color: "#9ca3af" }}>
-                      Real-time spread, momentum impulse, and orderbook pressure evaluation.
+                      Authoritative decision and separate virtual-simulation diagnostics.
                     </small>
                   </div>
                   <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
@@ -756,7 +823,7 @@ export default function SimulationWorkspace({
                     >
                       <option value="ALL">All Stocks (25)</option>
                       <option value="ACTIVE">Active Positions</option>
-                      <option value="CANDIDATE">Buy Candidates</option>
+                      <option value="CANDIDATE">Virtual Proxy Positive</option>
                       <option value="MONITORING">Monitoring</option>
                       <option value="SPREAD_FILTERED">Spread Filtered</option>
                     </select>
@@ -774,11 +841,12 @@ export default function SimulationWorkspace({
                         <th>Momentum</th>
                         <th>Book Imbalance</th>
                         <th>Freshness</th>
-                        <th>Engine Assessment</th>
+                        <th>Authoritative Decision</th>
+                        <th>Simulation Diagnostic</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {(filteredRadar.length > 0 ? filteredRadar : live.observed_quotes).map((row) => {
+                      {(filteredRadar.length > 0 ? filteredRadar : (live.observed_quotes ?? [])).map((row) => {
                         const isRadarItem = "status" in row;
                         const symbol = row.symbol;
                         const bid = isRadarItem ? Number(row.bid_inr) : Number(row.bid_nanos) / 1e9;
@@ -846,22 +914,36 @@ export default function SimulationWorkspace({
                               </span>
                             </td>
                             <td>
-                              {status === "OPEN_POSITION" && (
-                                <span className="status-badge holding">● OPEN POSITION</span>
+                              {isRadarItem && row.authority ? (
+                                <>
+                                  <span className={`status-badge ${row.authority.decision === "NO_TRADE" ? "badge-no-trade" : "holding"}`}>
+                                    {row.authority.decision === "NO_TRADE" ? "🚫 NO TRADE" : "🧪 TRADE CANDIDATE"}
+                                  </span>
+                                  <small style={{ display: "block", marginTop: "0.25rem", color: "#9ca3af" }}>
+                                    {row.authority.reason.split(":")[0]}
+                                  </small>
+                                </>
+                              ) : (
+                                <span className="status-badge watching">⏳ OBSERVING</span>
                               )}
-                              {status === "BUY_CANDIDATE" && (
-                                <span className="status-badge" style={{ background: "#065f46", color: "#34d399" }}>
-                                  🚀 BUY TRIGGER READY
+                            </td>
+                            <td>
+                              {status === "VIRTUAL_POSITION_OPEN" && (
+                                <span className="status-badge holding">● VIRTUAL POSITION</span>
+                              )}
+                              {status === "VIRTUAL_PROXY_POSITIVE" && (
+                                <span className="status-badge" style={{ background: "#1e3a5f", color: "#93c5fd" }}>
+                                  🧪 PROXY POSITIVE · NOT A TRADE CALL
                                 </span>
                               )}
-                              {status === "MONITORING" && (
+                              {status === "OBSERVATION_MONITORING" && (
                                 <span className="status-badge watching">⏳ MONITORING</span>
                               )}
-                              {status === "SPREAD_FILTERED" && (
+                              {status === "OBSERVATION_SPREAD_FILTERED" && (
                                 <span className="status-badge rejected">⚠️ SPREAD &gt; 25 BPS</span>
                               )}
-                              {status === "WARMUP" && (
-                                <span className="status-badge stale">⏱️ WARMUP (30s)</span>
+                              {status === "OBSERVATION_WARMUP" && (
+                                <span className="status-badge stale">⏱️ WARMUP (15m)</span>
                               )}
                               {status === "OBSERVING" && (
                                 <span className="status-badge watching">● STREAMING</span>
@@ -883,7 +965,7 @@ export default function SimulationWorkspace({
                   📡 Simulator Activity &amp; Decision Stream
                 </h3>
                 <small style={{ color: "#9ca3af" }}>
-                  Total Evaluated Decisions: {live.decisions.length} · Rejections: {live.rejected_count}
+                  Total Evaluated Decisions: {live.decisions?.length ?? 0} · Rejections: {live.rejected_count ?? 0}
                 </small>
               </div>
 
@@ -899,7 +981,7 @@ export default function SimulationWorkspace({
                   fontSize: "0.85rem",
                 }}
               >
-                {live.decisions.length > 0 ? (
+                {(live.decisions?.length ?? 0) > 0 ? (
                   live.decisions
                     .slice(-15)
                     .reverse()
@@ -935,7 +1017,7 @@ export default function SimulationWorkspace({
             <div style={{ marginTop: "1.5rem", fontSize: "0.85rem", color: "#6b7280" }}>
               <p>
                 Worker: {live.state} · Feed: {live.feed_status} · Strategy: {live.schema_version} ·
-                Universe: {live.universe_count} · Durable Events: {live.ledger_events} · Disposals: {live.trades.length}
+                Universe: {live.universe_count} · Durable Events: {live.ledger_events} · Disposals: {live.trades?.length ?? 0}
               </p>
               {live.positions && (
                 <p>
@@ -953,7 +1035,7 @@ export default function SimulationWorkspace({
       </section>
 
       {/* CLOSED TRADES / EQUITY CURVE (WHEN ON TRADES OR LIVE) */}
-      {(activeTab === "trades" || activeTab === "live") && live && live.trades.length > 0 && (
+      {(activeTab === "trades" || activeTab === "live") && live && (live.trades?.length ?? 0) > 0 && (
         <section className="panel" aria-label="Closed trade history">
           <div className="panel-head">
             <div>

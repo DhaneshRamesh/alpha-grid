@@ -27,6 +27,7 @@ from quant.apps.historical_simulator import (
     MAX_REFERENCE_NOTIONAL,
     published_intraday_fees,
 )
+from quant.apps.execution_safety import evaluate_opportunity_record
 
 VERSION = "alpha-grid-live-simulation-v1"
 MAX_AGE_NS = 2_000_000_000
@@ -401,6 +402,8 @@ class Simulator:
             buy_notional=str(notional),
             cash_after=str(self.cash - notional),
             actual_fill=False,
+            is_guaranteed_fill=False,
+            execution_reference_basis="HYPOTHETICAL_ASK_TOUCH",
         )
 
     def _exit(self, row: dict) -> None:
@@ -425,6 +428,8 @@ class Simulator:
             net_reference=str(net),
             cash_after=str(self.cash + sell - Decimal(fees["total"]) - friction),
             actual_fill=False,
+            is_guaranteed_fill=False,
+            execution_reference_basis="HYPOTHETICAL_BID_TOUCH",
         )
 
     def status(self, state: str) -> dict:
@@ -463,6 +468,11 @@ class Simulator:
             "source": "LOCAL_GATEWAY_AFTER_QJ01",
             "actual_fills": 0,
             "broker_orders": 0,
+            "execution_fidelity": {
+                "reference_basis": "HYPOTHETICAL_QUOTE_TOUCH_NOT_GUARANTEED_FILL",
+                "guaranteed_fills": False,
+                "missing_evidence_status": "UNKNOWN",
+            },
         }
 
 
@@ -691,6 +701,32 @@ class PortfolioSimulator:
                     * position["remaining_shares"] / position["shares"]
                     for position in self.positions.values()), Decimal(0))
 
+    @staticmethod
+    def _authoritative_decision(row: dict, now_ns: int) -> dict:
+        """The sole user-facing trade authority; simulation proxies cannot promote it."""
+        is_full_book = (row.get("book_source") == "LIVE_WS" and
+                        isinstance(row.get("book_bids"), list) and
+                        isinstance(row.get("book_asks"), list) and
+                        len(row["book_bids"]) == 5 and len(row["book_asks"]) == 5)
+        decision_at = datetime.fromtimestamp(now_ns / 1_000_000_000, IST)
+        quote_at = datetime.fromtimestamp(row["receive_ns"] / 1_000_000_000, IST)
+        return evaluate_opportunity_record(
+            symbol=row["symbol"], security_id=row["security_id"],
+            decision_timestamp_utc=decision_at, quote_timestamp_utc=quote_at,
+            market_data_provenance=("LIVE_WS" if row.get("book_source") == "LIVE_WS"
+                                    else "REST_SNAPSHOT"),
+            bid_price=Decimal(row["bid_nanos"]) / 1_000_000_000,
+            ask_price=Decimal(row["ask_nanos"]) / 1_000_000_000,
+            source_frame_sha256=row.get("raw_frame_sha256"),
+            depth_source="STANDARD_FULL" if is_full_book else None,
+            depth_levels=5 if is_full_book else None,
+            trailing_volatility_15m_bps=None,
+            volatility_source=None,
+            model_prob_favorable=None, model_prob_adverse=None,
+            expected_gross_bps=None, uncertainty_ci_lower_bps=None,
+            stage3_approved=False,
+        ).to_dict()
+
     def _dispose(self, row: dict, reason: str, *, reduce: bool, slot: str) -> None:
         position = self.positions[row["symbol"]]
         remaining = position["remaining_shares"]
@@ -721,7 +757,9 @@ class PortfolioSimulator:
                   buy_fee_remaining_inr=str(buy_fee_remaining - allocated_buy_fee),
                   residual_friction_inr=str(residual), net_reference_inr=str(net),
                   cash_after_inr=str(self.cash + sell - sell_fee - residual),
-                  actual_fill=False)
+                  actual_fill=False,
+                  is_guaranteed_fill=False,
+                  execution_reference_basis="HYPOTHETICAL_BID_TOUCH")
 
     def ingest(self, snapshot: dict, now_ns: int, rest_snapshot: dict | None = None) -> None:
         if (snapshot.get("mode") != "OBSERVE_ONLY" or not snapshot.get("feed_connected")
@@ -1014,7 +1052,10 @@ class PortfolioSimulator:
                           cash_after_inr=str(self.cash - buy - buy_fee),
                           risk_bound_inr=str(bound),
                           momentum_bps=str(momentum), quoted_spread_bps=str(spread),
-                          net_momentum_proxy_bps=str(net_proxy), actual_fill=False)
+                          net_momentum_proxy_bps=str(net_proxy),
+                          actual_fill=False,
+                          is_guaranteed_fill=False,
+                          execution_reference_basis="HYPOTHETICAL_ASK_TOUCH")
 
     def status(self, state: str) -> dict:
         deployed = sum(Decimal(position["ask_reference_inr"]) * position["remaining_shares"]
@@ -1047,6 +1088,7 @@ class PortfolioSimulator:
                 bid_inr = Decimal(row["bid_nanos"]) / 1_000_000_000
                 ask_inr = Decimal(row["ask_nanos"]) / 1_000_000_000
                 position = self.positions.get(symbol)
+                authority = self._authoritative_decision(row, now_ns)
                 imbalance = Decimal(0)
                 if row.get("book_metrics") and "five_level_imbalance" in row["book_metrics"]:
                     try:
@@ -1054,17 +1096,17 @@ class PortfolioSimulator:
                     except (ValueError, TypeError, ArithmeticError):
                         imbalance = Decimal(0)
                 if position:
-                    status_code = "OPEN_POSITION"
+                    status_code = "VIRTUAL_POSITION_OPEN"
                     entry_ask = Decimal(position["ask_reference_inr"])
                     unrealized_inr = (bid_inr - entry_ask) * position["remaining_shares"]
                     unrealized_bps = (bid_inr - entry_ask) * 10_000 / entry_ask
                     unrealized_total += unrealized_inr
                 elif spread > PORTFOLIO_MAX_SPREAD_BPS:
-                    status_code = "SPREAD_FILTERED"
+                    status_code = "OBSERVATION_SPREAD_FILTERED"
                     unrealized_inr = Decimal(0)
                     unrealized_bps = Decimal(0)
                 elif old_mid is None:
-                    status_code = "WARMUP"
+                    status_code = "OBSERVATION_WARMUP"
                     unrealized_inr = Decimal(0)
                     unrealized_bps = Decimal(0)
                 else:
@@ -1075,7 +1117,8 @@ class PortfolioSimulator:
                         net_proxy = momentum - spread - PORTFOLIO_RESIDUAL_FRICTION_BPS - fees * 10_000 / (ask_inr * shares)
                     else:
                         net_proxy = Decimal(-1)
-                    status_code = "BUY_CANDIDATE" if net_proxy > 0 else "MONITORING"
+                    status_code = ("VIRTUAL_PROXY_POSITIVE" if net_proxy > 0
+                                   else "OBSERVATION_MONITORING")
                     unrealized_inr = Decimal(0)
                     unrealized_bps = Decimal(0)
                 age_s = round((now_ns - row["receive_ns"]) / 1_000_000_000, 1)
@@ -1089,6 +1132,7 @@ class PortfolioSimulator:
                     "momentum_bps": str(momentum.quantize(Decimal("0.01"))),
                     "book_imbalance": str(imbalance.quantize(Decimal("0.001"))),
                     "status": status_code,
+                    "authority": authority,
                     "shares_held": position["remaining_shares"] if position else 0,
                     "entry_price_inr": position["ask_reference_inr"] if position else None,
                     "unrealized_pnl_inr": str(unrealized_inr.quantize(Decimal("0.01"))),
@@ -1112,6 +1156,12 @@ class PortfolioSimulator:
                 "position": None, "trades": list(self.trades), "decisions": list(self.decisions),
                 "equity_curve": list(self.curve), "observed_quotes": sorted(quotes, key=lambda x: x["symbol"]),
                 "opportunity_radar": sorted(radar, key=lambda x: x["symbol"]),
+                "decision_authority": {
+                    "name": "OpportunityRecord",
+                    "version": "alpha-grid-opportunity-record-v1",
+                    "trade_authorized": False,
+                    "rule": "Only authority TRADE_CANDIDATE may be presented as a trade call",
+                },
                 "rejected_count": self.rejected, "ledger_events": len(self.ledger.events),
                 "remaining_deployable_inr": str(max(Decimal(0), PORTFOLIO_MAX_DEPLOYED - deployed)),
                 "capital_buffer_at_full_deployment_inr": str(
@@ -1127,7 +1177,12 @@ class PortfolioSimulator:
                                 "max_spread_bps": str(PORTFOLIO_MAX_SPREAD_BPS),
                                 "max_market_age_ns": str(MAX_AGE_NS)},
                 "source": "LOCAL_GATEWAY_AFTER_QJ01", "actual_fills": 0, "broker_orders": 0,
-                "qp01_writes": 0}
+                "qp01_writes": 0,
+                "execution_fidelity": {
+                    "reference_basis": "HYPOTHETICAL_QUOTE_TOUCH_NOT_GUARANTEED_FILL",
+                    "guaranteed_fills": False,
+                    "missing_evidence_status": "UNKNOWN",
+                }}
 
 
 def sizing_comparison_report(baseline: Ledger, dynamic: Ledger) -> dict:

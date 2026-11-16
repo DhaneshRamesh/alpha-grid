@@ -13,10 +13,6 @@ from quant.apps.execution_safety import (
     MockBrokerEngine,
     OrderState,
     PaperOrder,
-    PORTFOLIO_CAPITAL,
-    PORTFOLIO_MAX_DEPLOYED,
-    PORTFOLIO_MAX_INSTRUMENT,
-    PORTFOLIO_SESSION_LOSS,
 )
 
 
@@ -84,6 +80,26 @@ def test_decision_policy_uncertainty_gate() -> None:
     )
     assert decision.action == "NO_TRADE"
     assert "STATISTICAL_UNCERTAINTY_BREACH" in decision.reason
+
+
+def test_decision_policy_includes_residual_friction_in_net_hurdle() -> None:
+    policy = AutonomousDecisionPolicy(stage3_approved=True)
+    decision = policy.evaluate_candidate(
+        symbol="RELIANCE",
+        bid_price=Decimal("2500.00"),
+        ask_price=Decimal("2501.25"),
+        quote_timestamp_utc=_fresh_timestamp(),
+        model_prob_favorable=0.85,
+        model_prob_adverse=0.10,
+        expected_gross_bps=Decimal("35.0"),
+        statutory_fees_bps=Decimal("10.5"),
+        spread_bps=Decimal("5.0"),
+        slippage_bps=Decimal("5.0"),
+        uncertainty_ci_lower_bps=Decimal("12.0"),
+    )
+    assert decision.action == "NO_TRADE"
+    assert decision.net_expected_bps == Decimal("-5.5")
+    assert "SUB_HURDLE_NET_OPPORTUNITY" in decision.reason
 
 
 def test_risk_controller_enforces_limits() -> None:
@@ -240,7 +256,7 @@ def test_broker_unknown_state_engages_kill_switch(tmp_path: Path) -> None:
         quote_timestamp_utc=_fresh_timestamp(),
         model_prob_favorable=0.85,
         model_prob_adverse=0.10,
-        expected_gross_bps=Decimal("35.0"),
+        expected_gross_bps=Decimal("50.0"),
         statutory_fees_bps=Decimal("10.5"),
         spread_bps=Decimal("5.0"),
         slippage_bps=Decimal("5.0"),

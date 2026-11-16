@@ -148,8 +148,20 @@ export function TradeDesk({
   const [settings, setSettings] = useState<SavedSettings | null>(null);
   const [account, setAccount] = useState<AccountSnapshot | null>(null);
   const [accountError, setAccountError] = useState<string | null>(null);
+  const [simControl, setSimControl] = useState<{
+    status: "SIMULATION ENABLED" | "SIMULATION DISABLED" | "STARTING" | "FAILED";
+    enabled: boolean;
+    system_mode: "SIMULATION_ONLY · NO REAL ORDERS";
+    stale_data_paused: boolean;
+  } | null>(null);
   useEffect(() => {
     const controller = new AbortController();
+    void fetch("/trade/simulation/control", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setSimControl(data);
+      })
+      .catch(() => {});
     void fetch("/trade/status", { signal: controller.signal })
       .then((r) => {
         if (!r.ok) throw new Error("Trading service unavailable");
@@ -244,6 +256,27 @@ export function TradeDesk({
           <strong>{status?.execution === "UNAVAILABLE" ? "DISABLED · NO TRADE" : status?.execution ?? "LOCAL SERVICE UNAVAILABLE"}</strong>
           <small>Automatic orders are inactive</small>
         </div>
+      </div>
+      <div className="trade-notice secondary" role="status" aria-label="Simulation Status">
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+          <span className="chip alert" style={{ background: "#78350f", color: "#fef3c7", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold" }}>
+            SIMULATION_ONLY · NO REAL ORDERS
+          </span>
+          <strong style={{
+            fontSize: "13px",
+            color: simControl?.status === "SIMULATION ENABLED" ? "#4ade80" : simControl?.status === "STARTING" ? "#facc15" : simControl?.status === "FAILED" ? "#ef4444" : "#9ca3af"
+          }}>
+            {simControl?.status ?? "SIMULATION DISABLED"}
+          </strong>
+          {simControl?.stale_data_paused && (
+            <span className="stale-status" style={{ color: "#f59e0b", fontSize: "11px", fontWeight: "bold" }}>
+              (stale-data-paused)
+            </span>
+          )}
+        </div>
+        <p>
+          Virtual portfolio simulation status. All decisions remain reference-only; broker execution is permanently disabled.
+        </p>
       </div>
       <div className="trade-notice" role="status">
         <strong>{rawCapture ? "RAW MARKET DATA AVAILABLE · SIMULATION PAUSED" : "NO VALIDATED TRADE CANDIDATES · NO REAL ORDERS"}</strong>
@@ -529,6 +562,15 @@ export function AutomationSettings() {
   const [form, setForm] = useState<Settings>(emptySettings);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [simControl, setSimControl] = useState<{
+    status: "SIMULATION ENABLED" | "SIMULATION DISABLED" | "STARTING" | "FAILED";
+    enabled: boolean;
+    system_mode: "SIMULATION_ONLY · NO REAL ORDERS";
+    stale_data_paused: boolean;
+  } | null>(null);
+  const [simBusy, setSimBusy] = useState(false);
+  const [simMessage, setSimMessage] = useState("");
+
   useEffect(() => {
     const controller = new AbortController();
     void fetch("/trade/settings", { signal: controller.signal })
@@ -542,8 +584,38 @@ export function AutomationSettings() {
       .catch((error) => {
         if (!controller.signal.aborted) setMessage(error.message);
       });
+    void fetch("/trade/simulation/control", { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data) setSimControl(data);
+      })
+      .catch(() => {});
     return () => controller.abort();
   }, []);
+
+  async function toggleSimulation() {
+    if (simBusy) return;
+    setSimBusy(true);
+    setSimMessage("");
+    const target = !(simControl?.enabled ?? false);
+    try {
+      const response = await fetch("/trade/simulation/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: target }),
+      });
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error ?? "Failed to update simulation");
+      }
+      const updated = await response.json();
+      setSimControl(updated);
+    } catch (err) {
+      setSimMessage(err instanceof Error ? err.message : "Failed to update simulation");
+    } finally {
+      setSimBusy(false);
+    }
+  }
 
   function update(key: keyof Settings, part: Partial<Limit>) {
     setForm((previous) => ({
@@ -594,6 +666,45 @@ export function AutomationSettings() {
             can change them before activation.
           </p>
         </div>
+      </div>
+      <div className="trade-notice" role="region" aria-label="Simulation Control">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+              <span className="chip alert" style={{ background: "#78350f", color: "#fef3c7", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold" }}>
+                SIMULATION_ONLY · NO REAL ORDERS
+              </span>
+              <strong style={{
+                fontSize: "13px",
+                color: simControl?.status === "SIMULATION ENABLED" ? "#4ade80" : simControl?.status === "STARTING" ? "#facc15" : simControl?.status === "FAILED" ? "#ef4444" : "#9ca3af"
+              }}>
+                {simControl?.status ?? "SIMULATION DISABLED"}
+              </strong>
+              {simControl?.stale_data_paused && (
+                <span className="stale-status" style={{ color: "#f59e0b", fontSize: "11px", fontWeight: "bold" }}>
+                  (stale-data-paused)
+                </span>
+              )}
+            </div>
+            <p style={{ margin: 0, fontSize: "12px", color: "#9ca3af" }}>
+              Enables or disables the autonomous virtual portfolio simulator. Real broker orders are strictly blocked.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="trade-action"
+            onClick={() => void toggleSimulation()}
+            disabled={simBusy}
+            style={{ minWidth: "150px" }}
+          >
+            {simBusy ? "Updating…" : simControl?.status === "SIMULATION ENABLED" || simControl?.status === "STARTING" ? "Disable Simulation" : "Enable Simulation"}
+          </button>
+        </div>
+        {simMessage && (
+          <p className="trade-form-message" role="status" style={{ color: "#ef4444", marginTop: "8px" }}>
+            {simMessage}
+          </p>
+        )}
       </div>
       <form className="trade-settings" onSubmit={(event) => void save(event)}>
         {fields.map(({ key, title, hint, units }) => (

@@ -401,6 +401,19 @@ start_node() {
 }
 
 start_simulation() {
+  if [[ -f "$private/simulation-control.json" ]]; then
+    local enabled
+    enabled="$(grep -o '"enabled": *true' "$private/simulation-control.json" || true)"
+    if [[ -z "$enabled" ]]; then
+      echo 'Simulation is currently disabled; skipping supervisor auto-start.'
+      pids[2]=0
+      return 0
+    fi
+  else
+    echo 'Simulation is disabled by default; skipping supervisor auto-start.'
+    pids[2]=0
+    return 0
+  fi
   env -u DHAN_ACCESS_TOKEN -u DHAN_API_KEY -u DHAN_API_SECRET -u DHAN_CLIENT_ID \
     ALPHA_GRID_UI_SESSION_SECRET="$session_secret" PYTHONPATH="$root/src" \
     "$python" -m quant.apps.live_simulation --portfolio-v2 --private-dir "$private" &

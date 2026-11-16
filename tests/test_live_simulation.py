@@ -141,6 +141,31 @@ def test_portfolio_concurrent_buy_reduce_hold_sell_and_restart(tmp_path: Path) -
     recovered_ledger.close()
 
 
+def test_authoritative_decision_remains_no_trade_when_virtual_simulator_enters(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    ledger = Ledger(tmp_path / "portfolio-v2.jsonl", PORTFOLIO_VERSION)
+    sim = PortfolioSimulator(ledger, _universe())
+    start = datetime(2026, 11, 3, 10, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
+    prior = start - timedelta(minutes=15)
+    now = start
+    now_ns = int(now.timestamp() * 1_000_000_000)
+    import time as _sys_time
+    monkeypatch.setattr(_sys_time, "time_ns", lambda: now_ns)
+    sim.ingest(_portfolio_snapshot(prior, {"1": (100_000_000_000, 100_010_000_000, 1)}),
+               int(prior.timestamp() * 1_000_000_000))
+    sim.ingest(_portfolio_snapshot(now, {"1": (101_000_000_000, 101_010_000_000, 2)}),
+               now_ns)
+
+    row = next(item for item in sim.status("OBSERVING")["opportunity_radar"]
+               if item["symbol"] == "FIXTURE1")
+    assert row["status"] == "VIRTUAL_POSITION_OPEN"
+    assert row["authority"]["decision"] == "NO_TRADE"
+    assert row["authority"]["freshness_status"] == "FRESH"
+    assert Decimal(row["authority"]["observed_bid"]) == Decimal("101")
+    assert "MODEL_STAGE3_REJECTED" in row["authority"]["reason"]
+    assert sim.status("OBSERVING")["decision_authority"]["trade_authorized"] is False
+    ledger.close()
+
+
 def _full_sizing_snapshot(when: datetime, price: int, ordinal: int,
                           ask_quantity: int = 80) -> dict:
     bid = price * 1_000_000_000
@@ -953,3 +978,38 @@ def test_dynamic_rejects_missing_timestamp_incomplete_or_crossed_book(tmp_path: 
             "DYNAMIC_TRAILING_VOLATILITY_UNAVAILABLE"} <= reasons
     assert not any(event["kind"] == "BUY" for event in ledger.events)
     ledger.close()
+
+
+def test_simulator_execution_fidelity_contract(tmp_path: Path) -> None:
+    """Simulator declares execution fidelity metadata and treats quotes as hypothetical references, not guaranteed fills."""
+    ledger = Ledger(tmp_path / "fidelity.jsonl", PORTFOLIO_VERSION)
+    sim = PortfolioSimulator(ledger, _universe(), sizing_policy="BASELINE")
+
+    st = sim.status("OBSERVING")
+    assert "execution_fidelity" in st
+    assert st["execution_fidelity"]["guaranteed_fills"] is False
+    assert st["execution_fidelity"]["reference_basis"] == "HYPOTHETICAL_QUOTE_TOUCH_NOT_GUARANTEED_FILL"
+    assert st["execution_fidelity"]["missing_evidence_status"] == "UNKNOWN"
+    assert st["actual_fills"] == 0
+    assert st["broker_orders"] == 0
+
+    # Ingest historical lookback and subsequent decision snapshot
+    when0 = datetime(2026, 11, 3, 9, 45, tzinfo=ZoneInfo("Asia/Kolkata"))
+    stamp0 = int(when0.timestamp() * 1_000_000_000)
+    snap0 = _full_sizing_snapshot(when0, 100, 1)
+    sim.ingest(snap0, stamp0)
+
+    when1 = when0 + timedelta(minutes=15)
+    stamp1 = int(when1.timestamp() * 1_000_000_000)
+    snap1 = _full_sizing_snapshot(when1, 101, 2)
+    sim.ingest(snap1, stamp1)
+
+    buy_events = [e for e in ledger.events if e["kind"] == "BUY"]
+    assert len(buy_events) == 1
+    buy = buy_events[0]
+    assert buy["actual_fill"] is False
+    assert buy["is_guaranteed_fill"] is False
+    assert buy["execution_reference_basis"] == "HYPOTHETICAL_ASK_TOUCH"
+
+    ledger.close()
+

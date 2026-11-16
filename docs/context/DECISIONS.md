@@ -1,5 +1,218 @@
 # Context decision summaries
 
+## Simulation Execution Fidelity & Hypothetical Reference Pricing (Audited Revision) — 2026-11-16 IST
+
+- **Execution Fidelity Invariant**: Upgraded execution fidelity across both the offline replay pipeline (`tools/replay_fusion2.py`) and live virtual simulation worker (`src/quant/apps/live_simulation.py`).
+- **Raw Byte Source Authenticity Verification**:
+  - `verify_source_authenticity()` binds each executable quote observation to actual underlying journal record bytes (via `source_raw_payload` or `source_file_path`).
+  - Invented 64-character hashes without underlying raw bytes fail closed as `UNKNOWN_SOURCE_UNAUTHENTICATED`. Hash mismatches fail closed.
+  - Replay provenance and `DecisionSlotRecord` retain `entry_source_sha256`, `exit_source_sha256`, `entry_source_byte_length`, `exit_source_byte_length`, and `source_authenticity_verified`.
+- **Two-Sided Order Book Evidence (`ExecutableBookEvidence`)**:
+  - Two-sided quote structure preserves both ASK and BID quotes deterministically. Loading JSON records in forward vs reverse order retains both sides identically without overwrite.
+  - Detects and rejects crossed books (`bid >= ask`) as `UNKNOWN_CROSSED_OR_EMPTY_BOOK`.
+  - Rejects conflicting quotes for the same session slot as `UNKNOWN_AMBIGUOUS_QUOTE_DUPLICATE`.
+- **Strict Timing, Maturity, and Session Bounds**:
+  - Requires finite positive prices (`math.isfinite(price)` and `price > 0.0`); NaN and infinite prices fail as `UNKNOWN_NON_FINITE_PRICE`.
+  - Entry quotes strictly require decision session calendar date, quote time $\ge 14:45$ IST, market hours $< 15:30$ IST, availability delay $\le 300\text{s}$, and freshness $\le 60\text{s}$. Stale or late entries fail as `UNKNOWN_INVALID_ENTRY_TIMING`.
+  - Exit quotes strictly require next observed session date ($T+1$) and quote time $\ge 14:44$ IST (horizon maturity); same-session exits (e.g. 1 second after entry) or premature exits fail as `UNKNOWN_INVALID_EXIT_TIMING_NOT_MATURED`. Freshness $\le 60\text{s}$ and maturity delay $\le 360\text{s}$ are enforced.
+- **Supported Overnight Delivery Cost Basis (`published_overnight_fees`)**:
+  - Replaced incorrect intraday fee schedule with statutory NSE equity delivery schedule (`published_overnight_fees`):
+    - STT: 0.1% on buy leg AND 0.1% on sell leg (each rounded to nearest rupee).
+    - Stamp duty: 0.015% on buy leg.
+    - DP charges: ₹12.50 (+ GST) on debit from demat (sell leg).
+    - Exchange turnover: 0.0030699%, SEBI: 0.0001%, IPFT: 0.000000001, GST: 18% on statutory charges.
+    - Brokerage: ₹0 delivery brokerage.
+  - Whole-share affordability: `ref_shares = int(MAX_REFERENCE_NOTIONAL // p_buy)`. When `ref_shares < 1` (unaffordable stock exceeding capital limit), marks `trade_pnl_eligibility = "UNKNOWN_UNAFFORDABLE_CAPITAL_LIMIT"` and sets `hypothetical_trade_return_bps = None` (zero trade return; never assigns gross movement!).
+- **UI Safety Badge Correction**:
+  - Corrected misleading UI badge across all backend responses and frontend workspaces from `SIMULATION_ONLY · REAL ORDERS` to `SIMULATION_ONLY · NO REAL ORDERS`.
+  - Reaffirmed permanent invariant: all real broker orders, broker endpoints, live trading flags, QP01 order writes, and account mutations are strictly disabled, non-existent (404), or prohibited with 400 `BROKER_EXECUTION_PROHIBITED`.
+- **Verification**: Verified with 17 unit tests in `tests/test_fusion2_replay.py` (exercising actual calculations directly without mocked hardcoded values), 24 unit tests in `tests/test_live_simulation.py`, 19 execution safety tests (`tests/test_execution_safety.py`), 29 Node server tests (`node --test web/server/*.test.mjs`), and 64 Vitest tests (`npm --prefix web test`).
+
+## Persistent Simulation Control — 2026-11-16 IST
+
+- **Architecture & Backend Authority**: Implemented a minimal, persistent Simulation Control in `web/server/trading-service.mjs`, exposed via authenticated `GET /trade/simulation/control` and `POST /trade/simulation/control`.
+- **State Persistence**: Persisted state in owner-private configuration (`simulation-control.json`, mode `0o600`), enabling browser refreshes and launcher restarts to recover the chosen state without duplicate ledger events or positions.
+- **Fail-Closed Hard Invariants**: No broker endpoints, broker order requests, QP01 order writes, account mutations, or live execution controls exist. Requests with broker execution flags (`broker`, `live_trading`, `replicate_to_real_trading`, etc.) fail closed with 400 `BROKER_EXECUTION_PROHIBITED`.
+- **UI Integration**:
+  - `Trading settings`: Toggles between `Enable Simulation` and `Disable Simulation`, displays safety badge `SIMULATION_ONLY · NO REAL ORDERS`, and reports state (`SIMULATION ENABLED`, `SIMULATION DISABLED`, `STARTING`, `FAILED`, and `stale-data-paused`).
+  - `Trade desk`: Shows authoritative simulation state and safety badge.
+  - `Simulator` (`SimulationWorkspace`): Shows authoritative simulation state, safety badge, and toggle control.
+- **Verification**: Verified with 29 Node server unit tests (`node --test web/server/*.test.mjs`) including `web/server/simulation-control.test.mjs`, 64 React Vitest tests including `web/src/SimulationControl.test.tsx`, and 23 Python live simulation regression tests (`pytest tests/test_live_simulation.py`).
+
+## Fusion 2.0 replay provenance and timing correction — 2026-11-13 IST
+
+- `tools/replay_fusion2.py` now writes only `ALPHA_GRID_FUSION2_REPLAY_V2`
+  artifacts into a new directory and refuses to overwrite an existing replay.
+  The prior v1 HDD and repository-mirror artifacts are preserved as superseded
+  historical evidence.
+- A 14:45 decision records the same-session 14:44 close solely as a
+  `forecast_reference`; the next-session 14:44 close is solely an
+  `outcome_reference`. Neither is an executable fill. Every record is
+  `UNKNOWN_NO_EXECUTABLE_ENTRY_PRICE` absent separately timestamped,
+  hash-bound post-decision ASK entry and BID exit evidence.
+- New artifacts bind model-weight SHA-256, full manifest and normalizer hash,
+  snapshot Merkle root, canonical frozen policy hash, Git revision, and source
+  file hashes. They report forecast-reference outcomes separately from
+  hypothetical trade P&L and actual portfolio equity, both `null` without
+  valid execution/ledger evidence.
+- Removed summed-return, portfolio-Sharpe, and equity-drawdown claims from new
+  replay output. The completed immutable artifact is on the plain HDD under
+  `research/fusion2-replay-v2/`; its four output hashes were read back after
+  write. It reports 119 forecast selections, 118 matured forecast references,
+  and `UNKNOWN_NO_EXECUTABLE_ENTRY_OR_EXIT_PRICE`, not economic trade P&L.
+
+## Fusion 2.0 no-trade shadow prediction — 2026-11-13 IST
+
+- `fusion2_shadow.py` binds each persisted forecast or abstention to the frozen
+  model identity, source bytes/SHA-256, instrument, observed/available time,
+  feature hash, frozen 14:45 decision and 14:44 reference convention. The
+  fsynced JSONL hash chain rejects corruption, conflicts, duplicate predictions,
+  and failed append storage; restart recovery replays it without duplicates.
+- `OFFLINE_REPLAY` is explicitly retrospective. One genuine-local-input
+  diagnostic on 2025-05-02 wrote 20 prediction records (19 forecasts and one
+  abstention) to
+  `research/fusion2-shadow-v1/offline-replay-2025-05-02-final/` on the plain
+  HDD. Its 20 records have no outcomes and are not prospective evidence. The
+  earlier separately named pre-final journal is retained unchanged.
+- `PROSPECTIVE_SHADOW` is not active. It needs separately authorized feed input
+  that is already durable and hash-bound in the existing capture path. Neither
+  mode opens a Dhan connection, creates a QP01 record, issues orders, changes
+  the model, or assigns economic P&L.
+
+## Fusion 2.0 historical market simulation replay — 2026-11-12 IST
+
+- **Execution & Scope:** `tools/replay_fusion2.py` executed a complete, strictly causal historical simulation replay of the frozen Fusion 2.0 v2 model (`alpha-grid-fusion2-v2-20261112`) across all 119 calibration sessions (2025-05-02 to 2025-10-20) from the hash-verified external snapshot (`/Volumes/Danny's HDD/AlphaGrid-Plain/`).
+- **Causal Simulation Protocol:**
+  1. At each decision point (14:45 IST), revealed only completed past candles up to 14:44 IST (60-minute sequence 13:45–14:44 plus 13:44 prior close). Candles after 14:44 IST and future sessions were withheld.
+  2. Built contemporaneous cross-stock context across 20 eligible equities (masking unlisted/incomplete symbols).
+  3. Ran batch inference via `predict_batch()` and persisted forecasts immediately prior to inspecting subsequent candles.
+  4. Advanced simulated clock to 14:44 IST on the next observed trading day to evaluate horizon maturity and forward returns.
+- **Results & Calibration Parity:**
+  - Evaluated 2,380 total decision slots across 119 sessions.
+  - Produced 2,261 valid forecasts and 119 abstentions (all 119 attributable to unlisted `MONEYVIEW` cleanly failing closed).
+  - Evaluated 2,242 matured outcomes and 19 censored outcomes (final session 2025-10-20 awaiting holdout boundary). Exactly reproduced the 2,242 calibration samples in `evaluation.json`.
+  - Expected MAE: 129.79 bps (vs 129.50 bps unconditional train mean, -0.22% lift; vs 128.85 bps zero-return baseline).
+  - Quantile Pinball Losses: q10 29.85 bps, q50 65.15 bps, q90 38.77 bps.
+  - Empirical Coverages: q10 7.67% (nominal 10%), q50 49.46% (nominal 50%), q90 90.50% (nominal 90%), 80% interval coverage 82.83%.
+  - Downside Calibration (R < -25 bps): Observed adverse rate 40.72%, mean predicted adverse probability 42.18%, Adverse Brier score 0.2420 (vs null base-rate Brier 0.2414, Brier Skill Score -0.24%).
+- **Hypothetical Economic Diagnostic Arm:**
+  - Evaluated top-1 positive expected return per session with explicit modeled round-trip friction of 29.8 bps (statutory fees 2.8 bps, spread 5.0 bps, slippage 2.0 bps, residual friction buffer 20.0 bps).
+  - 118 trades executed: Mean gross return +56.37 bps, mean net return +26.57 bps, win rate 50.85%, maximum drawdown 1,578.31 bps (15.78%), hypothetical annualized Sharpe 1.52.
+  - Status remains strictly `RESEARCH_FORECAST_ONLY_NO_EXECUTABLE_FILLS_OR_VALIDATED_COSTS` and `UNAPPROVED_NO_TRADE`.
+- **Artifacts Created:** Stored on HDD at `/Volumes/Danny's HDD/AlphaGrid-Plain/research/fusion2-replay-v1/` and mirrored to `data/research/fusion2-replay-v1/` (`replay_summary.json`, `forecasts_and_outcomes.jsonl`, `per_stock_diagnostics.json`, `per_session_diagnostics.json`, `reproducibility.json`).
+- **Validation Suite:** `tests/test_fusion2_replay.py` passed 7/7 tests verifying future-candle mutation invariance, cross-stock outcome isolation, deterministic replay, model-hash mismatch fail-closed, missing candle abstention, outcome maturity/censoring, and storage disconnection protection.
+
+## Fusion 2.0 multi-stock neural forecast — 2026-11-12 IST
+
+- **Implementation:** `src/quant/research/fusion2.py` builds a shared,
+  CPU-deterministic residual TCN over 60 completed minute observations,
+  augmented with causal 5/15/30/60-minute momentum and 15-minute volatility.
+  A masked cross-sectional encoder pools only same-decision-time observations;
+  a learned softmax gate fuses temporal, cross-stock and existing tabular
+  representations.  The return heads emit expected reference return, ordered
+  q10/q50/q90 and an adverse-return probability.  Quantile spread is labelled
+  model dispersion, never a confidence interval.
+- **Provenance and isolation:** Fusion 2.0 reuses
+  `load_verified_hdd_bars()` from Fusion M1.  It opens 160 development raw
+  responses only after SHA-256/size verification and rejects reserved,
+  temporal, and temporal-crossing source windows before opening bytes.  It
+  used 6,646 train rows/365 sessions and 2,242 already-inspected calibration
+  rows/118 sessions across a 20-symbol eligible universe.  Five reserved
+  stocks were not read; only 19 instruments were jointly available in the
+  benchmark session.
+- **One configured run:** the HDD artifact is
+  `/Volumes/Danny's HDD/AlphaGrid-Plain/research/fusion2-v2/alpha-grid-fusion2-v2-20261112/`.
+  The residual-TCN/masked-context/gated-fusion network has 40,956 parameters
+  (163,824 fp32 parameter bytes), uses 256-row CPU batches, deterministic
+  seed 20261112, AdamW, gradient clipping, and internal chronological early
+  stopping (best epoch 6 of 12 executed).  The checkpoint has a SHA-256
+  sidecar and binds config plus snapshot root.
+- **Evaluation:** calibration expected-return MAE was 129.79 bps and adverse
+  Brier 0.241970.  Train-mean/null comparators were 129.50 bps and 0.241407,
+  respectively, so this configured run does not demonstrate predictive lift.
+  Quantile empirical coverages q10/q50/q90 were 0.0767/0.4946/0.9050.  The
+  loaded model benchmarked 19 concurrent valid forecasts in 25.63 ms/batch
+  (1.35 ms/request) on CPU.  These are historical-reference metrics only,
+  not fills, profitability, confidence intervals, or execution evidence.
+- **Safety integration:** `forecast_to_opportunity_record()` uses the existing
+  authority with `stage3_approved=False`; it cannot emit a trade candidate.
+  The forecast carries `MODEL_UNAPPROVED_RESEARCH_ONLY`; unknown probability
+  and confidence inputs remain unknown to the authority.  No paper worker,
+  QP01 path, order route, feed, risk limit, frozen experiment, raw response,
+  or holdout was changed.
+- **Superseded internal artifact:** Fusion 2.0 v1 is retained separately as
+  immutable evidence but is not accepted because its manifest bound symbols
+  without their expected security IDs.  v2 binds all 20 symbol-to-security-ID
+  pairs and inference now rejects an ID mismatch before producing a forecast.
+
+## Fusion M1 one-session challenger — 2026-11-12 IST
+
+- **Scope and provenance:** `src/quant/research/fusion_m1.py` and
+  `tools/train_fusion_m1.py` train an offline-only, deterministic late-fusion
+  challenger from the verified plain-HDD snapshot root
+  `06f3124a842109b42d0bf508fc30ab662b895d32c692c23fcbeba903176d90b3`.
+  Each consumed source response is size/SHA-256 checked before parsing.
+  It opens only 160 non-reserved, non-holdout-crossing responses and used
+  6,646 train examples (365 sessions, 19 non-reserved symbols) and 2,242
+  already-inspected calibration examples (118 sessions, 19 symbols).  The
+  five reserved symbols and all temporal-holdout/crossing responses are not
+  opened.
+- **Frozen v4 experiment:** decision is 14:45 IST using the completed 14:44
+  close reference; target is the next observed session's 14:44 reference.
+  A 60-minute causal OHLCV TCN (355 parameters) predicts 10th/50th/90th
+  return quantiles beside a regularized tabular quantile booster.  A
+  `QuantileRegressor` fuses strictly chronological OOF branch forecasts
+  (4,970 OOF examples).  It uses published fees, 20 bps residual friction,
+  and 2 bps assumed slippage; no historical quote-spread term is modeled
+  because verified matching historical spread observations are absent.
+- **Result:** the immutable artifact is
+  `/Volumes/Danny's HDD/AlphaGrid-Plain/research/fusion-m1-v4/alpha-grid-fusion-m1-challenger-v4/`.
+  Both model hashes load-verify.  On the inspected calibration period,
+  favorable/adverse null Briers were 0.244452/0.241393; fusion was worse at
+  0.244620/0.243119 (tabular 0.244568/0.241937; temporal
+  0.245269/0.241819).  The conservative q10 gate selected zero sessions for
+  every model arm.  The session-matched unconditional arm selected 118
+  sessions and returned ₹-1,071.71 reference net (mean ₹-9.08/session;
+  95% bootstrap interval [-₹16.54, -₹1.96]).  These are reference-price
+  economics, not fills, and remain ineligible for execution.
+- **Capacity decision:** the Mac exposes eight logical CPUs but no available
+  MPS/CUDA accelerator.  More importantly, the 6,646 rows collapse to 365
+  dependent daily sessions.  Because the temporal branch already fails to
+  improve null calibration, escalating to a residual/attention/transformer
+  architecture after observing calibration would be a post-hoc capacity
+  search, not evidence of added information.  The 355-parameter causal TCN
+  is retained as the predeclared challenger; a larger model is not justified
+  by these development results.
+- **Decision:** `NO INCREMENTAL VALUE`; no `OpportunityRecord`, paper or live
+  path consumes Fusion M1.  v1 remains preserved but is superseded because
+  its artifact omitted the snapshot root and its unconditional arm was not
+  session-matched.  v2 is preserved but superseded because it introduced an
+  unsupported assumed quoted-spread term.  v3 is preserved but superseded
+  because it opened raw responses whose acquisition windows crossed the
+  temporal-holdout boundary before filtering bars.  No raw data, frozen
+  artifact, holdout, risk limit, Dhan request, feed, or order was changed.
+
+## Single decision authority boundary — 2026-11-12 IST
+
+- **Finding:** the Cockpit previously displayed a Python virtual-portfolio
+  momentum proxy as a BUY-like trigger while the fail-closed `OpportunityRecord`
+  path independently returned `NO_TRADE`; `LiveMonitor` also selected the
+  oldest retained Rust paper decision as if it were the latest.
+- **Correction:** `OpportunityRecord` is now the sole user-facing authority
+  allowed to present `TRADE_CANDIDATE`/`NO_TRADE`. Virtual portfolio statuses
+  are labelled `VIRTUAL_*`/`OBSERVATION_*` and shown as diagnostics only.
+  The monitor uses the final (newest) deque record. Authority cost accounting
+  includes `PORTFOLIO_RESIDUAL_FRICTION_BPS`, matching virtual reference
+  accounting.
+- **Verification:** focused offline Python tests: 35 passed
+  (`test_live_simulation.py`, `test_execution_safety.py`); TypeScript typecheck
+  passed; focused cockpit tests: 12 passed. No process was restarted and no
+  Dhan or broker request was made.
+- **Decision:** current authority remains `NO_TRADE` because Stage 3 is not
+  approved and the required live payoff, uncertainty, freshness, and
+  provenance evidence has not been established. The correction prevents
+  contradictory advice; it does not create a trading signal.
+
 ## Independent Opportunity-Record Audit & Correctness Fixes — 2026-11-11 IST
 
 Completed independent audit and verification of the Alpha Grid opportunity-record implementation in `src/quant/apps/execution_safety.py` and `tools/offline_end_to_end_replay.py`:

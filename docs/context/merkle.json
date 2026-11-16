@@ -4,8 +4,8 @@
     "blob_rule": "SHA256(UTF8(\"blob\\0\" + content_sha256))",
     "tree_rule": "SHA256(UTF8(\"tree\\0\" + concat(kind + \"\\0\" + name + \"\\0\" + sha256 + \"\\n\")))",
     "scope": "Existing Git-tracked working files plus explicit supportFiles; excludes this manifest",
-    "root_sha256": "a003e7470c8c662584cb35f68de1ab4814e994ebbe73d1376a7a9a7380c87616",
-    "file_count": 351,
+    "root_sha256": "a9a38924918620d25fb7073123a2a258cb9aa4c8b3cbfa4c10a2fd7ea376a44d",
+    "file_count": 364,
     "files": {
         ".env.example": {
             "content_sha256": "e3ccefdde3e2ff6f8c304d936dcb6022aafc7e8fa879c3e22a8d5ab14f94fbc2",
@@ -176,12 +176,12 @@
             "sha256": "05f5e6910bc6757eae365a4a1393430af768fa65ec1989be59ac636d3140b145"
         },
         "docs/context/DECISIONS.md": {
-            "content_sha256": "96edc993a4a548a0901323a2f8400e40fb5717c43fa77db467276295c5028a53",
-            "sha256": "99d2a16ecd46d49905c2f7ac45e557db5dc0bc0880d91bce3b31e8cd4295f100"
+            "content_sha256": "4c60940f5768094813b49cc8b58ec347f8cde16979bfe392f009d0ff43a0d1ec",
+            "sha256": "757831318b7dafdf63fd4adc06bfa2e7d4f13cac127971a1d71e38987783d813"
         },
         "docs/context/REPO_MAP.md": {
-            "content_sha256": "1212ec287215dd1750a1366be4b359c268c791233ebd65e6113ea513f7ca35cf",
-            "sha256": "e86be98a9b6072f26797d1e6519ca957c7191d7579769840dd1f08955a41e169"
+            "content_sha256": "48e44d28069e504c51746e06ed450654ef48abe5707dbb54bded4dac2a563a1f",
+            "sha256": "8aa05d87845d3e4c63b6b82391fc4a758e1f44e524988e425ec606b7f69b7071"
         },
         "docs/cross-equity-adaptive-v2-2026-11-03.md": {
             "content_sha256": "f378be1e97de311bc533cfd86139b6531c7938410b4bc2428595c7dcc2c34d2e",
@@ -400,8 +400,8 @@
             "sha256": "1fda2345ef4c6a90269532684462a5923e9ed86556ac2c695b66dd4e175cadf5"
         },
         "pyproject.toml": {
-            "content_sha256": "e2dea7d4cc949997a36b2608fc56a26f752097e492570ec1fe169c5636c979ad",
-            "sha256": "1c00284e2fe57d61cd2d8d5ec763a299ddbda699dbd7dd7f5359bdc2ed4a4f46"
+            "content_sha256": "510e31379b799ae793293e0e0e0a7c1316a0fd2a0a12a33136897e5c4a174d70",
+            "sha256": "212ab3bbc1a18463378fb2bd396dfec8d65f6179a7d47098b341f674a9931d89"
         },
         "rust-toolchain.toml": {
             "content_sha256": "b2c19d86958ed6810741488db5cd352856f303c53bcf0ea774e72f94ee4d201e",
@@ -764,8 +764,8 @@
             "sha256": "1f430c327e583724e40e9690d8b3866d91ea357a65111e1f04d341e88437313a"
         },
         "src/quant/apps/execution_safety.py": {
-            "content_sha256": "481965a14f64d3f3cb4009c0537e30d624ea610a6e24c76a68fc49080e29a53a",
-            "sha256": "2a33d252b8525c72f931c532048d7d57638fbf6b144ab4c50d57c64684a7ea6e"
+            "content_sha256": "d3a857df5ecc4572e0528434d9a2cd20e39dc138e9de07b3ecba3b9123fc4c94",
+            "sha256": "bc7c850791b07dae8abba532d83d920e7920e000828dcbedbbbabacb39289240"
         },
         "src/quant/apps/exploratory_dhan_timing.py": {
             "content_sha256": "2b05ea8c12da2f1a69ab227c0b2a4033f8bfa02208ffbf2642de0a2840f35041",
@@ -784,8 +784,8 @@
             "sha256": "e0c44a8cf1a3c20f2123c0ffc69bcb3cd218f0bb60fcb946b2d2eb0bcfff4119"
         },
         "src/quant/apps/historical_simulator.py": {
-            "content_sha256": "aea807d5a0a43e2c1058b4087b3dc3358f01e08c0b748466583156b5d7176394",
-            "sha256": "9bc6e05ea3ff8c8cb4458bdb842a0a03981a693eae79b77907fdab1363e7ca4a"
+            "content_sha256": "1eb341d1d82d7e0cea5f329e04c635e468f811a2071d9d16dddb81e447cdfa18",
+            "sha256": "618fef734862ec5bb9ae45ab4ef08192b1ebd01b796f5b9cd434b7afdc614063"
         },
         "src/quant/apps/import_nse_archive.py": {
             "content_sha256": "4cf5da8f444d15c9af6ceb0ab47ba2359f65a7366958ebea0d9bbcb82e3197a2",
@@ -804,8 +804,8 @@
             "sha256": "237356dacf6b5c48f86e8cb74b072ceec950f265f719c3f95b3a421c8f1f4353"
         },
         "src/quant/apps/live_simulation.py": {
-            "content_sha256": "a266cdf43b81cb534c7370bc53ae5e508ec181227d7745e5c02311ce7d3bc960",
-            "sha256": "49f193990cbf299ce6dedf2300deebe4822be00a87c37578cfb5e86e8dec216b"
+            "content_sha256": "32a9af3887e3cd7e1be0a9ed2448a40926e21b5a3ccd27f4eef724a2a15ffcb6",
+            "sha256": "fcf982084bc1bcd6e613d2494bb6ac7dfb597b9b06fce6f28a533649afeadbc9"
         },
         "src/quant/apps/local_training_worker.py": {
             "content_sha256": "6587502c1f429f77c31a1d484bfe9815591c2bbb59c533e23adbeb06405be0d6",
@@ -886,6 +886,18 @@
         "src/quant/research/experiment.py": {
             "content_sha256": "fa37d85eee4db29527644f8ece31f6a298cf5ec0085432003ef4327b20569cf3",
             "sha256": "447445c6b29b6a2c4d42e603d07e2f21fae0fc9f61ae467d16605ca50cdb1aca"
+        },
+        "src/quant/research/fusion2.py": {
+            "content_sha256": "7e98d33f9d69c1d7f3f8f5f35265e4b79dbe494aa72680da5d79151713a07abd",
+            "sha256": "4d4c335c499d4502db38bd2329e6f4fb7988c492be255c3b2489ba3e5948acf9"
+        },
+        "src/quant/research/fusion2_shadow.py": {
+            "content_sha256": "742ba996f82be316fb67e1e63d039c68a828f1cb3e64c3d5e3b73fc8ce5e68de",
+            "sha256": "0b4b11b1631bed2dd4ba095fceaa6b4b36eea2935cf57565d22a273ff7adccc3"
+        },
+        "src/quant/research/fusion_m1.py": {
+            "content_sha256": "11d04434361e72b7aa8617d9a343ac2d3ec93bff39806e471cb2e39f74c42e65",
+            "sha256": "b9dca2b3b3f7ba056c7895d6e8b6a352e49868d5925d1cd3c57181397bca7022"
         },
         "src/quant/research/inference.py": {
             "content_sha256": "dd2f9307a08a88ff0e267ec81af257de49ed63d30f2f1b38466abd676d34e881",
@@ -1040,8 +1052,8 @@
             "sha256": "a6f462beeffc0f1013f4fe11f3ef77b62e5a5de18f3e42c333ceab896b1c208d"
         },
         "tests/test_execution_safety.py": {
-            "content_sha256": "61b132e11189372cd911ff216f3c3e433859750c0768e0015073d89acf9b4ee9",
-            "sha256": "4c2636b2007d2bba07b8438710187623586207fbd7c5dc97648c7e4e06cb0a63"
+            "content_sha256": "b05ec6679e09b5543b61a8c5f6ca35cce8f69432ee9ebb52cd53696c03021ea8",
+            "sha256": "8283d53befdfd7e1e294f197eca9dceb54c4f6bb48c6f2e2f815d065071628aa"
         },
         "tests/test_exploratory_dhan_timing.py": {
             "content_sha256": "88da88cff78957ec86ee4e0d69e6354c6cf8f7434c800b13a2dfa0df5c4e90d6",
@@ -1058,6 +1070,22 @@
         "tests/test_full_3yr_acquisition.py": {
             "content_sha256": "937d19cc515a4df9fb10200e2c0aafd388940324ed2461c9629a24732f30b3a6",
             "sha256": "5a881e1ad6e8007dea3f58813e39fc26f0bfc91cdb8fd34c2a5fb0e887a66d88"
+        },
+        "tests/test_fusion2.py": {
+            "content_sha256": "db3fc23d520006a28000940a7be978a74f265d8eac30a211cac8fcbfc45e0d80",
+            "sha256": "227aade65f932d0cabf100c0b36736a5c48ae0a1234eec3a4e97792a4024d05f"
+        },
+        "tests/test_fusion2_replay.py": {
+            "content_sha256": "cd200f6be4428843289999213e177a532464f9bd4ef4a6fb1c9b6a5cbe2eb36d",
+            "sha256": "b53b627e57c88c68824a74159ae761e9a0e014ed67b1d394c6d593f122a0d61d"
+        },
+        "tests/test_fusion2_shadow.py": {
+            "content_sha256": "9da1a7eb473263ad39ffeaf15c0c72f79b470661605cadd2c9c8bb6dbfab6fd5",
+            "sha256": "b54a206a005c26bac80ecdc326a80a91ace44daf54b8dd9d9d5155234c6af166"
+        },
+        "tests/test_fusion_m1.py": {
+            "content_sha256": "34fac7aa74bb92a8d152801d8180aa703f0f42b735755be2af244ab385bfb8f4",
+            "sha256": "3b1b61ed9d2929ad6f44460803ed52cc8731a074667760214a28c8997d8ceb90"
         },
         "tests/test_health_logging.py": {
             "content_sha256": "0669a2fb4c9c065551ee73d19f3ca7045eae4754435084538d73f6215c86a60f",
@@ -1092,8 +1120,8 @@
             "sha256": "c6dedcbf09c5ad34baba970c2e2ee2f68f1401fa81b7f9713e4287a421fcbd4e"
         },
         "tests/test_live_simulation.py": {
-            "content_sha256": "c1dece5807d560e6f7507c513f0500c75860816f362162624a7bb38e8b61e478",
-            "sha256": "890fdd21cccedfc2ecfc019d60e0fbd981d26023bf342f989d70b084a20d14ad"
+            "content_sha256": "a3316e4abc7cbb581c9de6ea09e687914a116dc5f87e644d802b814f62f404db",
+            "sha256": "7ce2076d1c9882c10e18189bdd9a96c31811c9d422926edd41b74cb96b7600c8"
         },
         "tests/test_local_training_worker.py": {
             "content_sha256": "66de20bc5eb1e6eb8481bf0866c491e3dbd8caf11bdfc546316c63e2e9aa8886",
@@ -1207,25 +1235,41 @@
             "content_sha256": "9300482ab4df735ecda8a0e19da13d91ffbd777823e96524657056e934645bd2",
             "sha256": "e38b6a1e947759f7d1732861ec53e250fb7dc8c97a4d6f822ba8f0f061df9ade"
         },
+        "tools/fusion2_shadow_offline.py": {
+            "content_sha256": "f75c444e31398f299043190b7969a11eb632ccdbddecb22b5e061a05b5fa05b2",
+            "sha256": "5a326ded7e0db95e8412be9fe77c5b3ece662aa2301ab0d5ed9c73f28afe7ada"
+        },
         "tools/offline_end_to_end_replay.py": {
             "content_sha256": "e8c08ab61561d7ca573ae5d13e15c3bcbca92ad543138c2d80ba0b5c6a054877",
             "sha256": "5ea8d8810e1f4461049f335d68244f9e1ab1632203a2470f00b4923a5ee68fa9"
+        },
+        "tools/replay_fusion2.py": {
+            "content_sha256": "9878c1260fbf2cfa1e77c92f8b113a12f92577f5ca966e865ffac9db64093fd2",
+            "sha256": "5372621b32414314bfd27550cdc4efffecc6c6e8d592c48e8973a4ae0fb238b9"
         },
         "tools/repo-context.ps1": {
             "content_sha256": "695222abcfff4a76dad8204c6a8697e7913169420d409e3e2ae1af87e5befa67",
             "sha256": "ada29752577763fb699aa62011d1a45ea4b3ddd9b658ae1448ad476baedc9d34"
         },
         "tools/repo_context.py": {
-            "content_sha256": "5e3e40bf5a88b1134ef7af131fae5b5d2d0463377b86a9a4604309d5d56721ba",
-            "sha256": "0d145f4bb369a62979bbd7c28e51bbd35e2f8c65ddd895e9cb0772e27b035f38"
+            "content_sha256": "498ac04e96165f0f960ab26d4fb991256f1dcaf64176ae05190363611213654e",
+            "sha256": "4d5cae0bf9d161709aaf4aaf7856527f0c9ff28d4a84d27971a3449346e8dd4a"
         },
         "tools/start-cockpit-macos.sh": {
-            "content_sha256": "93e64b70e47fe74142a5b93b324a9b787e4c4192c63576caf140a0829e0eeb70",
-            "sha256": "1673c4d5eb13505409a62592c5a4c527c258d5225bb50917080b141a06f07a18"
+            "content_sha256": "d8228dfc2b2e578274a5fcb27c0e0ea5f4676b2289ac638c5042c8857825f473",
+            "sha256": "6b95bbb0b74628d8180c32ecf6a69d88b7d37af175238dd15ca0efa1492eeac5"
         },
         "tools/start-cockpit.ps1": {
             "content_sha256": "d5646dee09884153370bccf279e6821a64066298371ddea1420e60fbc368ee38",
             "sha256": "30ce416907017b13fe440706aef65df1511973f03328ada97b5cd996a7dc08d1"
+        },
+        "tools/train_fusion2.py": {
+            "content_sha256": "e77d8f56a546c2dffbd7e3d15157348db49f7a983c75c17b9c707a58a7d16d4e",
+            "sha256": "8cae98e5678c36dda52b9c4f32c9742d6951069684158eea176ad397e1b40f74"
+        },
+        "tools/train_fusion_m1.py": {
+            "content_sha256": "71b55499e7e06cb5fbbe984c4e00473c1ed80a9d4dcc8b2110b1df21e4ffebf6",
+            "sha256": "c6db44318d8f5cf4ccadcf98fc254ea1707d16d05ad12bc465a954f3d11e428b"
         },
         "tools/train_m1_model.py": {
             "content_sha256": "89b7e969b5ffd9d727722a5178073bec32313cff36160b79bfbee1dcf25cb540",
@@ -1236,8 +1280,8 @@
             "sha256": "76e90cc0388e307b6db3829e06aa935424259c874a401b9d647eeee7d7094cfd"
         },
         "uv.lock": {
-            "content_sha256": "a6c1e6a1a2aaf9be15c7810c2490060150d09fbcf4facd7e4d4c15a6563b05e3",
-            "sha256": "6306460b31915d629b9638b8e6fdcfad851df0e755877d4f40ba3bcbdbbf6eb5"
+            "content_sha256": "d919110a75d89c5953ccf154e981e1efb82ce874fb557230454cc3df4f5f5c6c",
+            "sha256": "f08606490675407027d27d5598839d66fc81cc5ca4b621517d7cef75fc922831"
         },
         "web/.prettierignore": {
             "content_sha256": "63aa0f4ddf42389d6383e5c992a93dd5f05c6803d753fd9a1efd7839233ff84f",
@@ -1295,9 +1339,13 @@
             "content_sha256": "bcfaab49d2d7719582c0d90e10a30c737282751a6e1ca1264d72aaf44750c251",
             "sha256": "e0e145238e3ecb053bd58bade3d6784bd1a27a70016417161766a1a11067fbd4"
         },
+        "web/server/simulation-control.test.mjs": {
+            "content_sha256": "1734edaae5ad49c253dc593f7bdf88fbb15934d76dfd099b30c25ff0afc8168e",
+            "sha256": "bc0468ad6f97f8a7ea31c30e794e2723da3344849d9bfd465350a613994f0f5c"
+        },
         "web/server/trading-service.mjs": {
-            "content_sha256": "6b78221cdcd9e0164de2c9de91eb7950eb3ec74107d108d909e0718a2e424d80",
-            "sha256": "48766c66deefde18f87319a07931c081e4376e64eb6b95d7fc8d3f030a42db74"
+            "content_sha256": "62ec97f54599666cf29659c9dbbb22dc4c07a724f27f8436fcf0b198d231e22b",
+            "sha256": "fc1a0faaa7cfa80f25e89b7859b45cfb9cd1643cc86b5c83744fd71153ca01ab"
         },
         "web/server/trading-service.test.mjs": {
             "content_sha256": "30280bda2c2d8b8d0601df7d75a7272faefe54cd9b4ef4dca99e35a80ca397e5",
@@ -1328,12 +1376,12 @@
             "sha256": "4221af8096c0930a1b07f3a60cbf07984d25fae528407fb50666678a58db6e3a"
         },
         "web/src/LiveMonitor.test.tsx": {
-            "content_sha256": "cca3838aa5ab95864acbcfdf4f698f1e7a11e41b972395453d12b8d578aaec73",
-            "sha256": "323fce42b4b362abcba4a28934ec3077d279ff5476afb2bec2a482abbd28d516"
+            "content_sha256": "1e35bac42e1066a6bd461dfe1b8c11ea5df727e836ccbb0f1df68c29bb8115ca",
+            "sha256": "0e6a3e4e42c2354632c4e0d01ea890e43845cb1c27062a3866227ab1dbb2b242"
         },
         "web/src/LiveMonitor.tsx": {
-            "content_sha256": "0847bb61f2b8f1de5866fae8f4391d4add09ff83aef8739e6ec817fdb3695589",
-            "sha256": "8dd19d9bd764e8a342acc794394dfe514f04cf4f667f9de0f9bc12cf378969b3"
+            "content_sha256": "66b46ee3c3e4f4730e3c5c910f55cf6af29859851a7c6da39210f93af3a76df2",
+            "sha256": "0862a961cc513858c8ed817c0ba03c7e93bbc36f7b667eef233ee7d8974df561"
         },
         "web/src/PaperWorkspace.test.tsx": {
             "content_sha256": "48752d9d41ecebe79e29380aac8fadb44b179dd918e9a712a372df555ca00d3a",
@@ -1351,13 +1399,17 @@
             "content_sha256": "b8366a57285371ad709d49b018edf1828cde224fb89f72d538ae81d48a42a7b1",
             "sha256": "4e59952ca25fa4adf095ac8493424072bb662b5dab263bf78256086578bb8ed1"
         },
+        "web/src/SimulationControl.test.tsx": {
+            "content_sha256": "d1c3e4b0f1bc5d914856399def5c8994c80f75dafcdea3c84e673256bdf84b58",
+            "sha256": "41895e50f07b32a1ec2cc17d11876ab8440a85a0ee0b93ded81be7850e48ea18"
+        },
         "web/src/SimulationWorkspace.test.tsx": {
-            "content_sha256": "251325f3112a30849a4ef638db96e3f998fe013c6d3f5b2f60479dde2a74506b",
-            "sha256": "48fa959e037ba19540996db1ed3ea8fea79347289bf4653d02068357c73ab021"
+            "content_sha256": "d9d4447c12f28312b9490faac137f5f23b20afd0ba1c0a74e359316c5f55dfa9",
+            "sha256": "9668732b927eb0af704ed3297905706ea87ef2f2f16775467cb98c480bf6e195"
         },
         "web/src/SimulationWorkspace.tsx": {
-            "content_sha256": "7aea3fb77d640b420f6f78d8c67a2bdac106851ece28dabafc0c465ed6891955",
-            "sha256": "c40df3d1657bd46232650bec6be3b45caff63d4f1560b3b3c0d8d4253bed2974"
+            "content_sha256": "3093e5f8313690d729c8150e54b11ada370e0af1bb03de20ea8c5651b3b9e2d9",
+            "sha256": "6f43445018ece19b5ee6e52df7c7de24ab8ace56cc8728124f4060d5d57e4d3b"
         },
         "web/src/StorageSessionPanel.test.tsx": {
             "content_sha256": "624ed10ea2f0c97f8dd62c995977568bfee7fc27c29903a2d5fc6acdaf8adb04",
@@ -1368,8 +1420,8 @@
             "sha256": "08118cd0b59a12e92c93828c81ea207e818180520936ce3cec2fac5f973ed8dd"
         },
         "web/src/TradingWorkspace.tsx": {
-            "content_sha256": "4a5cca8b27b4ab872837d4ecc77af85eebf3337085f69ea8c29520d3324cf900",
-            "sha256": "4525acecf579a94f873973de61f9d1a63021a3679962e8978484986e5f447e17"
+            "content_sha256": "a771f7ae594f22d59385639bcfd26d17b94cd57160c4c69d6c0c34aab7c32697",
+            "sha256": "c62bd1be37d55873e1fac7c917006f19c828ca1b5381213bdcfe0db9fbb78288"
         },
         "web/src/format.ts": {
             "content_sha256": "0f9c1114b65c83ec7a22856ea3cb86511271df08e6feb6a52b2a46e285b697af",
@@ -1414,7 +1466,7 @@
     },
     "directories": {
         ".": {
-            "sha256": "a003e7470c8c662584cb35f68de1ab4814e994ebbe73d1376a7a9a7380c87616",
+            "sha256": "a9a38924918620d25fb7073123a2a258cb9aa4c8b3cbfa4c10a2fd7ea376a44d",
             "children": [
                 {
                     "name": ".env.example",
@@ -1454,7 +1506,7 @@
                 {
                     "name": "docs",
                     "kind": "tree",
-                    "sha256": "51e1b9db734f62f00267e3d43cbf59c75a682a702b71f10e4e2dc771e4a29772"
+                    "sha256": "718f3fd3e5e745d1de457fad2804fa15b2b5075b427deea95f01ed5afaf3482b"
                 },
                 {
                     "name": "infra",
@@ -1464,7 +1516,7 @@
                 {
                     "name": "pyproject.toml",
                     "kind": "blob",
-                    "sha256": "1c00284e2fe57d61cd2d8d5ec763a299ddbda699dbd7dd7f5359bdc2ed4a4f46"
+                    "sha256": "212ab3bbc1a18463378fb2bd396dfec8d65f6179a7d47098b341f674a9931d89"
                 },
                 {
                     "name": "rust",
@@ -1479,27 +1531,27 @@
                 {
                     "name": "src",
                     "kind": "tree",
-                    "sha256": "dc8c0ae595dda82b819ca431e31c119e14c8877371c1700f7e1b481af38e3ae3"
+                    "sha256": "08d33e502dbec15ebef90d98dc0c31d910a6b7a2fa7721767386286065ac56fa"
                 },
                 {
                     "name": "tests",
                     "kind": "tree",
-                    "sha256": "b28db0d53dfe80e3661910289b3ac72087bf40f42a8869cb76154cde27c1e395"
+                    "sha256": "128a6d4a4defd92c4d8b5ac7bd06b1c7a5f80f88bcb7beb0228879602d662114"
                 },
                 {
                     "name": "tools",
                     "kind": "tree",
-                    "sha256": "8acdec30931a83253e9246415fae29c2bcd4c5155ce70f12c5c5e11934341461"
+                    "sha256": "e4e27b0f987dafd5b1300145a9c4b6b5768dbef20fee00787e82dcdc8dd6ace0"
                 },
                 {
                     "name": "uv.lock",
                     "kind": "blob",
-                    "sha256": "6306460b31915d629b9638b8e6fdcfad851df0e755877d4f40ba3bcbdbbf6eb5"
+                    "sha256": "f08606490675407027d27d5598839d66fc81cc5ca4b621517d7cef75fc922831"
                 },
                 {
                     "name": "web",
                     "kind": "tree",
-                    "sha256": "b71cf549522878bad65dc547c9b01ae7e68aeabbc2395e7917db020d57188f80"
+                    "sha256": "09075fd0819600dcba90329e3b7de4fad1193d11f0cadb6538c36f3703afd6ec"
                 }
             ]
         },
@@ -1559,7 +1611,7 @@
             ]
         },
         "docs": {
-            "sha256": "51e1b9db734f62f00267e3d43cbf59c75a682a702b71f10e4e2dc771e4a29772",
+            "sha256": "718f3fd3e5e745d1de457fad2804fa15b2b5075b427deea95f01ed5afaf3482b",
             "children": [
                 {
                     "name": "benchmarks",
@@ -1569,7 +1621,7 @@
                 {
                     "name": "context",
                     "kind": "tree",
-                    "sha256": "00b32be0d560d721c93da1f43c615c282a155c35a1d38d3124acd1fc2607aee9"
+                    "sha256": "4268b3eb00c5aaf6714da373e4f68421eb2d40679656e2c7f181f234bcf4775f"
                 },
                 {
                     "name": "cross-equity-adaptive-v2-2026-11-03.md",
@@ -1959,17 +2011,17 @@
             ]
         },
         "docs/context": {
-            "sha256": "00b32be0d560d721c93da1f43c615c282a155c35a1d38d3124acd1fc2607aee9",
+            "sha256": "4268b3eb00c5aaf6714da373e4f68421eb2d40679656e2c7f181f234bcf4775f",
             "children": [
                 {
                     "name": "DECISIONS.md",
                     "kind": "blob",
-                    "sha256": "99d2a16ecd46d49905c2f7ac45e557db5dc0bc0880d91bce3b31e8cd4295f100"
+                    "sha256": "757831318b7dafdf63fd4adc06bfa2e7d4f13cac127971a1d71e38987783d813"
                 },
                 {
                     "name": "REPO_MAP.md",
                     "kind": "blob",
-                    "sha256": "e86be98a9b6072f26797d1e6519ca957c7191d7579769840dd1f08955a41e169"
+                    "sha256": "8aa05d87845d3e4c63b6b82391fc4a758e1f44e524988e425ec606b7f69b7071"
                 }
             ]
         },
@@ -2714,17 +2766,17 @@
             ]
         },
         "src": {
-            "sha256": "dc8c0ae595dda82b819ca431e31c119e14c8877371c1700f7e1b481af38e3ae3",
+            "sha256": "08d33e502dbec15ebef90d98dc0c31d910a6b7a2fa7721767386286065ac56fa",
             "children": [
                 {
                     "name": "quant",
                     "kind": "tree",
-                    "sha256": "25c3336f542a573ea57734f52cf564b4bf96193a9fd5bb717c9845a2b23c4044"
+                    "sha256": "5bb0c1743155eed7109a4663c6fc21661d375c1a8d5cd0dc58ad4582e4b041c1"
                 }
             ]
         },
         "src/quant": {
-            "sha256": "25c3336f542a573ea57734f52cf564b4bf96193a9fd5bb717c9845a2b23c4044",
+            "sha256": "5bb0c1743155eed7109a4663c6fc21661d375c1a8d5cd0dc58ad4582e4b041c1",
             "children": [
                 {
                     "name": "__init__.py",
@@ -2739,7 +2791,7 @@
                 {
                     "name": "apps",
                     "kind": "tree",
-                    "sha256": "ede9d32698f257caa3499f84b0ee1eb81fcc2ac6de81cec09b0959ca2e1747c4"
+                    "sha256": "743388918f6282b2a59be70391ab206d54088a691f2f6cadf1cd445e87417c19"
                 },
                 {
                     "name": "config.py",
@@ -2769,7 +2821,7 @@
                 {
                     "name": "research",
                     "kind": "tree",
-                    "sha256": "d347fd05e0a9e32b0909176e6d04b760d2beaded1649057105ee7ed6ee929942"
+                    "sha256": "3e4ab13a375a94ea71db9704daad258a051b7a1497256f755174ebc2578ffc4f"
                 },
                 {
                     "name": "storage",
@@ -2854,7 +2906,7 @@
             ]
         },
         "src/quant/apps": {
-            "sha256": "ede9d32698f257caa3499f84b0ee1eb81fcc2ac6de81cec09b0959ca2e1747c4",
+            "sha256": "743388918f6282b2a59be70391ab206d54088a691f2f6cadf1cd445e87417c19",
             "children": [
                 {
                     "name": "__init__.py",
@@ -2919,7 +2971,7 @@
                 {
                     "name": "execution_safety.py",
                     "kind": "blob",
-                    "sha256": "2a33d252b8525c72f931c532048d7d57638fbf6b144ab4c50d57c64684a7ea6e"
+                    "sha256": "bc7c850791b07dae8abba532d83d920e7920e000828dcbedbbbabacb39289240"
                 },
                 {
                     "name": "exploratory_dhan_timing.py",
@@ -2944,7 +2996,7 @@
                 {
                     "name": "historical_simulator.py",
                     "kind": "blob",
-                    "sha256": "9bc6e05ea3ff8c8cb4458bdb842a0a03981a693eae79b77907fdab1363e7ca4a"
+                    "sha256": "618fef734862ec5bb9ae45ab4ef08192b1ebd01b796f5b9cd434b7afdc614063"
                 },
                 {
                     "name": "import_nse_archive.py",
@@ -2969,7 +3021,7 @@
                 {
                     "name": "live_simulation.py",
                     "kind": "blob",
-                    "sha256": "49f193990cbf299ce6dedf2300deebe4822be00a87c37578cfb5e86e8dec216b"
+                    "sha256": "fcf982084bc1bcd6e613d2494bb6ac7dfb597b9b06fce6f28a533649afeadbc9"
                 },
                 {
                     "name": "local_training_worker.py",
@@ -3039,7 +3091,7 @@
             ]
         },
         "src/quant/research": {
-            "sha256": "d347fd05e0a9e32b0909176e6d04b760d2beaded1649057105ee7ed6ee929942",
+            "sha256": "3e4ab13a375a94ea71db9704daad258a051b7a1497256f755174ebc2578ffc4f",
             "children": [
                 {
                     "name": "__init__.py",
@@ -3070,6 +3122,21 @@
                     "name": "experiment.py",
                     "kind": "blob",
                     "sha256": "447445c6b29b6a2c4d42e603d07e2f21fae0fc9f61ae467d16605ca50cdb1aca"
+                },
+                {
+                    "name": "fusion2.py",
+                    "kind": "blob",
+                    "sha256": "4d4c335c499d4502db38bd2329e6f4fb7988c492be255c3b2489ba3e5948acf9"
+                },
+                {
+                    "name": "fusion2_shadow.py",
+                    "kind": "blob",
+                    "sha256": "0b4b11b1631bed2dd4ba095fceaa6b4b36eea2935cf57565d22a273ff7adccc3"
+                },
+                {
+                    "name": "fusion_m1.py",
+                    "kind": "blob",
+                    "sha256": "b9dca2b3b3f7ba056c7895d6e8b6a352e49868d5925d1cd3c57181397bca7022"
                 },
                 {
                     "name": "inference.py",
@@ -3164,7 +3231,7 @@
             ]
         },
         "tests": {
-            "sha256": "b28db0d53dfe80e3661910289b3ac72087bf40f42a8869cb76154cde27c1e395",
+            "sha256": "128a6d4a4defd92c4d8b5ac7bd06b1c7a5f80f88bcb7beb0228879602d662114",
             "children": [
                 {
                     "name": "test_acquisition_cli.py",
@@ -3274,7 +3341,7 @@
                 {
                     "name": "test_execution_safety.py",
                     "kind": "blob",
-                    "sha256": "4c2636b2007d2bba07b8438710187623586207fbd7c5dc97648c7e4e06cb0a63"
+                    "sha256": "8283d53befdfd7e1e294f197eca9dceb54c4f6bb48c6f2e2f815d065071628aa"
                 },
                 {
                     "name": "test_exploratory_dhan_timing.py",
@@ -3295,6 +3362,26 @@
                     "name": "test_full_3yr_acquisition.py",
                     "kind": "blob",
                     "sha256": "5a881e1ad6e8007dea3f58813e39fc26f0bfc91cdb8fd34c2a5fb0e887a66d88"
+                },
+                {
+                    "name": "test_fusion2.py",
+                    "kind": "blob",
+                    "sha256": "227aade65f932d0cabf100c0b36736a5c48ae0a1234eec3a4e97792a4024d05f"
+                },
+                {
+                    "name": "test_fusion2_replay.py",
+                    "kind": "blob",
+                    "sha256": "b53b627e57c88c68824a74159ae761e9a0e014ed67b1d394c6d593f122a0d61d"
+                },
+                {
+                    "name": "test_fusion2_shadow.py",
+                    "kind": "blob",
+                    "sha256": "b54a206a005c26bac80ecdc326a80a91ace44daf54b8dd9d9d5155234c6af166"
+                },
+                {
+                    "name": "test_fusion_m1.py",
+                    "kind": "blob",
+                    "sha256": "3b1b61ed9d2929ad6f44460803ed52cc8731a074667760214a28c8997d8ceb90"
                 },
                 {
                     "name": "test_health_logging.py",
@@ -3339,7 +3426,7 @@
                 {
                     "name": "test_live_simulation.py",
                     "kind": "blob",
-                    "sha256": "890fdd21cccedfc2ecfc019d60e0fbd981d26023bf342f989d70b084a20d14ad"
+                    "sha256": "7ce2076d1c9882c10e18189bdd9a96c31811c9d422926edd41b74cb96b7600c8"
                 },
                 {
                     "name": "test_local_training_worker.py",
@@ -3439,7 +3526,7 @@
             ]
         },
         "tools": {
-            "sha256": "8acdec30931a83253e9246415fae29c2bcd4c5155ce70f12c5c5e11934341461",
+            "sha256": "e4e27b0f987dafd5b1300145a9c4b6b5768dbef20fee00787e82dcdc8dd6ace0",
             "children": [
                 {
                     "name": "audit_m1_model.py",
@@ -3487,9 +3574,19 @@
                     "sha256": "e38b6a1e947759f7d1732861ec53e250fb7dc8c97a4d6f822ba8f0f061df9ade"
                 },
                 {
+                    "name": "fusion2_shadow_offline.py",
+                    "kind": "blob",
+                    "sha256": "5a326ded7e0db95e8412be9fe77c5b3ece662aa2301ab0d5ed9c73f28afe7ada"
+                },
+                {
                     "name": "offline_end_to_end_replay.py",
                     "kind": "blob",
                     "sha256": "5ea8d8810e1f4461049f335d68244f9e1ab1632203a2470f00b4923a5ee68fa9"
+                },
+                {
+                    "name": "replay_fusion2.py",
+                    "kind": "blob",
+                    "sha256": "5372621b32414314bfd27550cdc4efffecc6c6e8d592c48e8973a4ae0fb238b9"
                 },
                 {
                     "name": "repo-context.ps1",
@@ -3499,17 +3596,27 @@
                 {
                     "name": "repo_context.py",
                     "kind": "blob",
-                    "sha256": "0d145f4bb369a62979bbd7c28e51bbd35e2f8c65ddd895e9cb0772e27b035f38"
+                    "sha256": "4d5cae0bf9d161709aaf4aaf7856527f0c9ff28d4a84d27971a3449346e8dd4a"
                 },
                 {
                     "name": "start-cockpit-macos.sh",
                     "kind": "blob",
-                    "sha256": "1673c4d5eb13505409a62592c5a4c527c258d5225bb50917080b141a06f07a18"
+                    "sha256": "6b95bbb0b74628d8180c32ecf6a69d88b7d37af175238dd15ca0efa1492eeac5"
                 },
                 {
                     "name": "start-cockpit.ps1",
                     "kind": "blob",
                     "sha256": "30ce416907017b13fe440706aef65df1511973f03328ada97b5cd996a7dc08d1"
+                },
+                {
+                    "name": "train_fusion2.py",
+                    "kind": "blob",
+                    "sha256": "8cae98e5678c36dda52b9c4f32c9742d6951069684158eea176ad397e1b40f74"
+                },
+                {
+                    "name": "train_fusion_m1.py",
+                    "kind": "blob",
+                    "sha256": "c6db44318d8f5cf4ccadcf98fc254ea1707d16d05ad12bc465a954f3d11e428b"
                 },
                 {
                     "name": "train_m1_model.py",
@@ -3524,7 +3631,7 @@
             ]
         },
         "web": {
-            "sha256": "b71cf549522878bad65dc547c9b01ae7e68aeabbc2395e7917db020d57188f80",
+            "sha256": "09075fd0819600dcba90329e3b7de4fad1193d11f0cadb6538c36f3703afd6ec",
             "children": [
                 {
                     "name": ".prettierignore",
@@ -3559,12 +3666,12 @@
                 {
                     "name": "server",
                     "kind": "tree",
-                    "sha256": "b48ce7f3e4e4cede4767546ef52f1cf1e6ee68e0fd1b3728989dcf090f144905"
+                    "sha256": "f23ea8086c260977f25fe316c91447d9affac3ea2b6253fa16d0e66c6482f5d8"
                 },
                 {
                     "name": "src",
                     "kind": "tree",
-                    "sha256": "881890b43dae6110d12dcf7a5acf793ffe357b9bea47120ffc53c3fd2e99bd58"
+                    "sha256": "95914845eee28381b5368b4ca42b2e1e056ba7c2eb6ca959444c79be5995b4d1"
                 },
                 {
                     "name": "tsconfig.json",
@@ -3609,7 +3716,7 @@
             ]
         },
         "web/server": {
-            "sha256": "b48ce7f3e4e4cede4767546ef52f1cf1e6ee68e0fd1b3728989dcf090f144905",
+            "sha256": "f23ea8086c260977f25fe316c91447d9affac3ea2b6253fa16d0e66c6482f5d8",
             "children": [
                 {
                     "name": "dhan-account.mjs",
@@ -3632,9 +3739,14 @@
                     "sha256": "e0e145238e3ecb053bd58bade3d6784bd1a27a70016417161766a1a11067fbd4"
                 },
                 {
+                    "name": "simulation-control.test.mjs",
+                    "kind": "blob",
+                    "sha256": "bc0468ad6f97f8a7ea31c30e794e2723da3344849d9bfd465350a613994f0f5c"
+                },
+                {
                     "name": "trading-service.mjs",
                     "kind": "blob",
-                    "sha256": "48766c66deefde18f87319a07931c081e4376e64eb6b95d7fc8d3f030a42db74"
+                    "sha256": "fc1a0faaa7cfa80f25e89b7859b45cfb9cd1643cc86b5c83744fd71153ca01ab"
                 },
                 {
                     "name": "trading-service.test.mjs",
@@ -3644,7 +3756,7 @@
             ]
         },
         "web/src": {
-            "sha256": "881890b43dae6110d12dcf7a5acf793ffe357b9bea47120ffc53c3fd2e99bd58",
+            "sha256": "95914845eee28381b5368b4ca42b2e1e056ba7c2eb6ca959444c79be5995b4d1",
             "children": [
                 {
                     "name": "App.test.tsx",
@@ -3679,12 +3791,12 @@
                 {
                     "name": "LiveMonitor.test.tsx",
                     "kind": "blob",
-                    "sha256": "323fce42b4b362abcba4a28934ec3077d279ff5476afb2bec2a482abbd28d516"
+                    "sha256": "0e6a3e4e42c2354632c4e0d01ea890e43845cb1c27062a3866227ab1dbb2b242"
                 },
                 {
                     "name": "LiveMonitor.tsx",
                     "kind": "blob",
-                    "sha256": "8dd19d9bd764e8a342acc794394dfe514f04cf4f667f9de0f9bc12cf378969b3"
+                    "sha256": "0862a961cc513858c8ed817c0ba03c7e93bbc36f7b667eef233ee7d8974df561"
                 },
                 {
                     "name": "PaperWorkspace.test.tsx",
@@ -3707,14 +3819,19 @@
                     "sha256": "4e59952ca25fa4adf095ac8493424072bb662b5dab263bf78256086578bb8ed1"
                 },
                 {
+                    "name": "SimulationControl.test.tsx",
+                    "kind": "blob",
+                    "sha256": "41895e50f07b32a1ec2cc17d11876ab8440a85a0ee0b93ded81be7850e48ea18"
+                },
+                {
                     "name": "SimulationWorkspace.test.tsx",
                     "kind": "blob",
-                    "sha256": "48fa959e037ba19540996db1ed3ea8fea79347289bf4653d02068357c73ab021"
+                    "sha256": "9668732b927eb0af704ed3297905706ea87ef2f2f16775467cb98c480bf6e195"
                 },
                 {
                     "name": "SimulationWorkspace.tsx",
                     "kind": "blob",
-                    "sha256": "c40df3d1657bd46232650bec6be3b45caff63d4f1560b3b3c0d8d4253bed2974"
+                    "sha256": "6f43445018ece19b5ee6e52df7c7de24ab8ace56cc8728124f4060d5d57e4d3b"
                 },
                 {
                     "name": "StorageSessionPanel.test.tsx",
@@ -3729,7 +3846,7 @@
                 {
                     "name": "TradingWorkspace.tsx",
                     "kind": "blob",
-                    "sha256": "4525acecf579a94f873973de61f9d1a63021a3679962e8978484986e5f447e17"
+                    "sha256": "c62bd1be37d55873e1fac7c917006f19c828ca1b5381213bdcfe0db9fbb78288"
                 },
                 {
                     "name": "format.ts",

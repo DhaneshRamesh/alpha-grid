@@ -12,13 +12,11 @@ Implements the fail-closed autonomous safety layer:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from enum import Enum
-import hashlib
 import json
-import os
 from pathlib import Path
 from typing import Any, Literal
 import uuid
@@ -520,6 +518,7 @@ class AutonomousDecisionPolicy:
         spread_bps: Decimal,
         slippage_bps: Decimal,
         uncertainty_ci_lower_bps: Decimal,
+        residual_friction_bps: Decimal = PORTFOLIO_RESIDUAL_FRICTION_BPS,
     ) -> DecisionResult:
         """Apply quote, approval flag, uncertainty and cost checks.
 
@@ -571,7 +570,8 @@ class AutonomousDecisionPolicy:
             )
 
         # Gate 4: Conservative Net Opportunity Hurdle
-        total_costs_bps = statutory_fees_bps + spread_bps + slippage_bps
+        total_costs_bps = (statutory_fees_bps + spread_bps + slippage_bps
+                           + residual_friction_bps)
         expected_net_bps = expected_gross_bps - total_costs_bps
 
         if expected_net_bps <= Decimal("5.0"):

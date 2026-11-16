@@ -25,6 +25,9 @@ dev = [
 ]
 research = ["pyarrow>=18,<26", "numpy>=2,<3", "scikit-learn==1.7.2"]
 dhan = ["dhanhq>=2.3,<2.4", "websockets>=14,<18"]
+fusion = [
+    "torch>=2.11,<2.12",
+]
 
 [project.scripts]
 quant-diagnostics = "quant.apps.diagnostics:main"

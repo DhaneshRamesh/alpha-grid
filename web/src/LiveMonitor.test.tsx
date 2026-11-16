@@ -492,4 +492,37 @@ describe("LiveMonitor", () => {
     expect(screen.getByText("Computing trailing volatility")).toBeTruthy();
     expect(screen.getByText("📊")).toBeTruthy();
   });
+
+  it("9. presents the newest paper decision, not the oldest retained decision", async () => {
+    const snapshotWithOrderedDecisions = {
+      ...mockSnapshot,
+      paper: {
+        recent_decisions: [
+          {
+            action: "NO_TRADE", reason: "OLDEST_RETAINED_DECISION",
+            source_receive_timestamp_ns: "1793779693000000000", instrument: { symbol: "RELIANCE" },
+          },
+          {
+            action: "NO_TRADE", reason: "NEWEST_RETAINED_DECISION",
+            source_receive_timestamp_ns: "1793779694000000000", instrument: { symbol: "RELIANCE" },
+          },
+        ],
+      },
+    } as WireEngineSnapshot;
+    render(
+      <LiveMonitor
+        snapshot={snapshotWithOrderedDecisions}
+        connection="CONNECTED"
+        historical={mockHistorical}
+        restSnapshot={mockRestSnapshot}
+        selectedInstrumentKey="NSE_EQ:2885:RELIANCE"
+        onSelectInstrument={vi.fn()}
+        feedState="LIVE"
+      />,
+    );
+    await waitFor(() => {
+      expect(screen.getAllByText(/NEWEST_RETAINED_DECISION/).length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText(/OLDEST_RETAINED_DECISION/)).toBeNull();
+  });
 });

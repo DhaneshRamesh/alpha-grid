@@ -1,5 +1,89 @@
 # Alpha Grid context map
 
+## Fusion 2.0 multi-stock neural forecast (offline-only) — 2026-11-12 IST
+
+`src/quant/research/fusion2.py` reuses Fusion M1's verified-HDD reader and
+implements the shared residual TCN, masked cross-stock context encoder, gated
+fusion, deterministic training/checkpoint recovery, immutable ID-bound model manifest,
+batch inference and fail-closed `OpportunityRecord` adapter.  The adapter is
+forecast-only and calls the existing authority with Stage 3 false.  The
+training CLI is `tools/train_fusion2.py`; it permits only mounted writable
+`/Volumes` roots and writes the v1 run below the external HDD's `research/`.
+`tools/replay_fusion2.py` implements a strictly causal historical replay engine
+evaluating sequentially arriving candles, generating persisted pre-outcome batch
+forecasts, and censoring missing reference outcomes. It supports execution fidelity via
+`ExecutablePriceEvidence` and `ExecutableBookEvidence` using verified, authentic bid/ask
+observations as hypothetical execution references (ASK entry, BID exit); prices are never
+guaranteed fills (`actual_fill: False`, `is_guaranteed_fill: False`). Underlying raw journal
+bytes are strictly authenticated against `source_sha256` (invented hashes fail closed).
+Two-sided order book evidence preserves both sides deterministically without overwrite,
+detects crossed books (`bid >= ask`), and rejects conflicting duplicate quotes.
+Strict timing bounds enforce session calendar bounds, entry $\ge 14:45$ IST, next-session
+maturity $\ge 14:44$ IST (rejecting same-session exits), freshness $\le 60\text{s}$, and finite
+positive prices (`UNKNOWN_NON_FINITE_PRICE`). Supported overnight statutory fees are modeled
+via `published_overnight_fees` (0.1% buy STT, 0.1% sell STT, stamp duty, DP charge, turnover + GST).
+When whole shares are unaffordable (`ref_shares < 1`), selections fail closed as
+`UNKNOWN_UNAFFORDABLE_CAPITAL_LIMIT` with no trade return (never assigning gross return).
+Missing or unverified quote evidence strictly keeps trade P&L as `UNKNOWN`. New v2 artifacts bind
+model weights/manifest/normalizers, snapshot root, frozen reference policy, Git revision,
+and source hashes. A 14:44 OHLCV value is a forecast reference, never a fill;
+trade P&L remains `UNKNOWN` without independently evidenced executable entry and
+exit prices plus a portfolio ledger. v1 remains immutable superseded evidence.
+New output uses `research/fusion2-replay-v2/`, and the writer refuses to overwrite
+a prior replay. `tests/test_fusion2.py` covers causal temporal construction,
+cross-stock alignment/missing masks, training/load parity, ordered quantiles, artifact and
+checkpoint corruption, concurrent inference and authority rejection.
+`tests/test_fusion2_replay.py` tests future mutation invariance, cross-stock lookahead
+isolation, deterministic replay, model identity, raw-byte source authenticity, timing and session maturity
+bounds, two-sided book order preservation, crossed book rejection, overnight delivery fee accounting,
+unaffordable capital limit handling, non-guaranteed fill invariants, prior-artifact preservation, outcome censoring, and storage disconnection protection.
+
+`src/quant/research/fusion2_shadow.py` is a separate, append-only, hash-chain
+prediction journal for the immutable Fusion 2.0 checkpoint. It has explicit
+`OFFLINE_REPLAY` and `PROSPECTIVE_SHADOW` modes, validates model identity,
+instrument identity, supplied source bytes/SHA-256, freshness, and the frozen
+14:45/14:44 timing convention, and records invalid inputs as no-trade
+abstentions. It does not open a feed, write QP01, create an order, or assert
+economic P&L. `tools/fusion2_shadow_offline.py` is the retrospective-only
+historical-input runner; its simulated availability is not prospective evidence.
+`tests/test_fusion2_shadow.py` covers source rejection, append-before-outcome,
+future-bar isolation, timestamp mismatch, idempotent restart recovery, journal
+corruption, and storage-loss fail-closed behavior.
+
+## Fusion M1 challenger (offline-only) — 2026-11-12 IST
+
+`src/quant/research/fusion_m1.py` owns the versioned one-session quantile
+challenger: causal 60-minute OHLCV sequences, a regularized tabular branch, a
+small deterministic CPU TCN branch, chronological OOF late fusion, original
+response hash verification, and immutable artifact load verification.
+`tools/train_fusion_m1.py` refuses a non-`/Volumes` dataset root and writes a
+new artifact only below the external drive's `research/` directory.  It has no
+`OpportunityRecord`, feed, order, or broker integration.  The v4 artifact is
+on the plain HDD under `research/fusion-m1-v4/`; v1/v2/v3 are preserved as
+superseded trial evidence.  `tests/test_fusion_m1.py` covers causal sequence
+construction, holdout-window exclusion before raw bytes are opened,
+deterministic TCN behavior, OOF fusion, no-fill economics, artifact
+snapshot/hash binding, and tamper rejection.
+
+## Persistent Simulation Control (Cockpit UI & Backend) — 2026-11-16 IST
+
+`web/server/trading-service.mjs` provides owner-private persistent simulation control (`simulation-control.json`, mode `0o600`) via authenticated endpoints `GET /trade/simulation/control` and `POST /trade/simulation/control`. It controls the execution of the local virtual simulation worker (`apps/live_simulation.py`), ensuring exactly one worker is spawned or supervised when enabled, and stopping new virtual entries without deleting ledger history when disabled. Hard fail-closed invariants reject any attempt to enable broker endpoints, live orders, or live execution with 400 `BROKER_EXECUTION_PROHIBITED`. The UI renders the safety badge `SIMULATION_ONLY · NO REAL ORDERS`, state labels (`SIMULATION ENABLED`, `SIMULATION DISABLED`, `STARTING`, `FAILED`, `stale-data-paused`), and button toggles (`Enable Simulation` / `Disable Simulation`) in Trading settings (`AutomationSettings`), Trade desk (`TradeDesk`), and Simulator (`SimulationWorkspace`).
+
+## Single user-facing decision authority — 2026-11-12 IST
+
+`src/quant/apps/execution_safety.py::evaluate_opportunity_record()` is the sole
+path permitted to present `TRADE_CANDIDATE` or `NO_TRADE` in the cockpit.
+`src/quant/apps/live_simulation.py::PortfolioSimulator` remains a separate
+virtual-reference accounting and diagnostic component: its momentum/exit
+statuses are explicitly namespaced (`VIRTUAL_*` or `OBSERVATION_*`) and cannot
+be presented as a trade call. `web/src/SimulationWorkspace.tsx` renders the
+authority and diagnostic in separate columns. `web/src/LiveMonitor.tsx` reads
+the last retained Rust paper decision, matching `VecDeque::push_back` order.
+The authority's conservative cost hurdle now includes the same residual
+friction term used by the virtual portfolio. This is an offline UI/decision
+boundary correction, not a live authorization, model promotion, or evidence
+of a tradable strategy.
+
 ## Restored 3-year historical dataset & plain snapshot v2 — 2026-11-10 IST
 
 The 25-stock, 3-year Dhan 1-minute historical dataset (Nov 1, 2023 – Nov 1, 2026) is fully restored on unencrypted storage at `/Volumes/Danny's HDD/AlphaGrid-Plain/historical/raw-dhan/`:

@@ -72,6 +72,8 @@ SUPPORT_FILES = [
     "src/quant/apps/descriptive_dhan_opportunities.py",
     "src/quant/apps/exploratory_dhan_timing.py",
     "src/quant/apps/reliance_60m_falsification.py",
+    "src/quant/research/fusion_m1.py",
+    "src/quant/research/fusion2.py",
     "tests/test_forward_observations.py",
     "tests/test_dhan_candle_availability.py",
     "tests/test_dhan_quote_preflight.py",
@@ -87,6 +89,9 @@ SUPPORT_FILES = [
     "tests/test_repo_context.py",
     "tests/test_opening_reversal_v1.py",
     "tests/test_weekly_relative_strength_v1.py",
+    "tests/test_fusion_m1.py",
+    "tests/test_fusion2.py",
+    "tests/test_fusion2_replay.py",
     "tests/test_cross_equity_adaptive.py",
     "tests/test_descriptive_dhan_opportunities.py",
     "tests/test_exploratory_dhan_timing.py",
@@ -98,6 +103,9 @@ SUPPORT_FILES = [
     "tools/repo_context.py",
     "tools/evaluate_opening_reversal_v1.py",
     "tools/evaluate_weekly_relative_strength_v1.py",
+    "tools/train_fusion_m1.py",
+    "tools/train_fusion2.py",
+    "tools/replay_fusion2.py",
 ]
 
 
