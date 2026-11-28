@@ -9,6 +9,11 @@ import { boundedResponseBytes, createAccountSync, defaultTokenPath, loadDhanCred
 import { changeMarketDataAccess, readMarketDataAccess } from "./market-data-access.mjs";
 
 const FIELDS = ["maxTrade", "maxDailyLoss", "stopLoss", "profitTarget"];
+const LIVE_EXECUTIONS_PATH = "/Users/dhaneshramesh/live-trader/live_executions.jsonl";
+const ML_DIAGNOSTICS_PATH = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../.local/offline-dev/ml-diagnostics.jsonl",
+);
 const UNITS = {
   maxTrade: ["INR", "PERCENT"],
   maxDailyLoss: ["INR", "PERCENT"],
@@ -137,6 +142,46 @@ function send(response, status, body) {
     "X-Content-Type-Options": "nosniff",
   });
   response.end(JSON.stringify(body));
+}
+
+export async function readLiveExecutions(path = LIVE_EXECUTIONS_PATH) {
+  try {
+    const info = await lstat(path);
+    if (!info.isFile() || info.isSymbolicLink() || info.size > 10_000_000) return [];
+    const lines = (await readFile(path, "utf8")).split("\n");
+    return lines.flatMap((line) => {
+      if (!line.trim()) return [];
+      try {
+        const record = JSON.parse(line);
+        return record && typeof record === "object" && !Array.isArray(record) ? [record] : [];
+      } catch {
+        return [];
+      }
+    }).reverse();
+  } catch (error) {
+    if (error.code !== "ENOENT") console.warn("Live executions log unavailable", error.code ?? "READ_FAILED");
+    return [];
+  }
+}
+
+export async function readMlDiagnostics(path = ML_DIAGNOSTICS_PATH) {
+  try {
+    const info = await lstat(path);
+    if (!info.isFile() || info.isSymbolicLink() || info.size > 10_000_000) return [];
+    const lines = (await readFile(path, "utf8")).split("\n");
+    return lines.flatMap((line) => {
+      if (!line.trim()) return [];
+      try {
+        const record = JSON.parse(line);
+        return record && typeof record === "object" && !Array.isArray(record) ? [record] : [];
+      } catch {
+        return [];
+      }
+    }).reverse().slice(0, 50);
+  } catch (error) {
+    if (error.code !== "ENOENT") console.warn("ML diagnostics log unavailable", error.code ?? "READ_FAILED");
+    return [];
+  }
 }
 
 export async function readCrossStockSimulation(privateDir) {
@@ -1184,6 +1229,8 @@ export function createTradingService(
     credentialLoader = loadDhanCredentials,
     tokenPath = defaultTokenPath(),
     storageTarget = null,
+    liveExecutionsPath = LIVE_EXECUTIONS_PATH,
+    mlDiagnosticsPath = ML_DIAGNOSTICS_PATH,
   } = {},
 ) {
   const resolvedStorageTarget = resolveStorageTargetPath(storageTarget, simulationDir);
@@ -1464,6 +1511,16 @@ export function createTradingService(
         return send(response, 403, { error: "Origin not allowed" });
       }
       const path = new URL(request.url, "http://127.0.0.1").pathname;
+      if (path === "/trade/live-executions" && request.method === "GET") {
+        if (!(await verifySession(request.headers.cookie)))
+          return send(response, 401, { error: "Cockpit session required" });
+        return send(response, 200, await readLiveExecutions(liveExecutionsPath));
+      }
+      if (path === "/trade/ml-diagnostics" && request.method === "GET") {
+        if (!(await verifySession(request.headers.cookie)))
+          return send(response, 401, { error: "Cockpit session required" });
+        return send(response, 200, await readMlDiagnostics(mlDiagnosticsPath));
+      }
       if (path === "/trade/capabilities" && request.method === "GET") {
         if (!(await verifySession(request.headers.cookie)))
           return send(response, 401, { error: "Cockpit session required" });

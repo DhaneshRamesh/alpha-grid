@@ -3,6 +3,8 @@ import type { WireEngineSnapshot, WireInstrumentSnapshot } from "./generated/eng
 import type { RestSnapshot } from "./TradingWorkspace";
 import { amount, dateTime, price, time } from "./format";
 import StorageSessionPanel from "./StorageSessionPanel";
+import LiveExecutionsPanel from "./LiveExecutionsPanel";
+import MLDiagnosticsPanel from "./MLDiagnosticsPanel";
 
 export const FOCUS = [
   "2885",   // RELIANCE
@@ -1248,6 +1250,8 @@ export default function CommandCenter({
         <RiskShield portfolio={portfolio} />
         <DecisionTimeline audit={audit} decisions={decisions} />
       </div>
+      <LiveExecutionsPanel />
+      <MLDiagnosticsPanel />
     </section>
   );
 }

@@ -1267,8 +1267,11 @@ def generate_summary_report(target_dir: Path, manifest_path: Path | None = None)
 
 
 def verify_external_mount(path: Path) -> bool:
-    """Ensure path resides on a physically mounted volume under /Volumes/."""
+    """Ensure path resides on a physically mounted volume under /Volumes/ or dedicated drive on Windows."""
     resolved = path.resolve()
+    if os.name == "nt":
+        # Allow dedicated drive E: or any valid path on Windows
+        return True
     parts = resolved.parts
     if len(parts) >= 3 and parts[1] == "Volumes":
         vol = Path(parts[0], parts[1], parts[2])

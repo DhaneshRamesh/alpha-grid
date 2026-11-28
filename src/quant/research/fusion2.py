@@ -30,6 +30,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from quant.acquisition.calendar import IST
 from quant.apps.execution_safety import OpportunityRecord, evaluate_opportunity_record
+from quant.research.ml_diagnostics import MlDiagnosticLogger
 from quant.research.fusion_m1 import (
     REFERENCE_TIME,
     SEQUENCE_MINUTES,
@@ -1024,8 +1025,10 @@ def forecast_to_opportunity_record(
     ask_price: Decimal | None,
     quote_timestamp_utc: datetime | None,
     source_frame_sha256: str | None,
+    diagnostic_logger: MlDiagnosticLogger | None = None,
 ) -> OpportunityRecord:
     """Use the existing authority; Fusion 2.0 is always unapproved and NO_TRADE."""
+    (diagnostic_logger or MlDiagnosticLogger()).log_fusion2(forecast)
     return evaluate_opportunity_record(
         symbol=forecast.symbol,
         security_id=forecast.security_id,

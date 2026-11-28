@@ -29,6 +29,7 @@ import numpy.typing as npt
 from sklearn.ensemble import HistGradientBoostingClassifier
 
 from quant.acquisition.calendar import IST
+from quant.research.ml_diagnostics import MlDiagnosticLogger
 
 M1_MODEL_VERSION = "alpha-grid-m1-20261107-v1"
 M1_SCHEMA_VERSION = "alpha-grid-m1-artifact-v1"
@@ -279,8 +280,16 @@ class M1Predictor:
     Strictly decoupled from order generation and trading execution.
     """
 
-    def __init__(self, model: AlphaGridM1) -> None:
+    def __init__(
+        self, model: AlphaGridM1, diagnostic_logger: MlDiagnosticLogger | None = None
+    ) -> None:
         self.model = model
+        self.diagnostic_logger = diagnostic_logger or MlDiagnosticLogger()
+
+    def _diagnostic(self, prediction: M1Prediction) -> M1Prediction:
+        if self.diagnostic_logger is not None:
+            self.diagnostic_logger.log_m1(prediction)
+        return prediction
 
     def predict_snapshot(
         self,
@@ -293,7 +302,7 @@ class M1Predictor:
 
         # Check reserved holdouts and exclusions
         if symbol in RESERVED_HOLDOUT_STOCKS:
-            return M1Prediction(
+            return self._diagnostic(M1Prediction(
                 symbol=symbol,
                 as_of_ist=as_of_str,
                 model_version=M1_MODEL_VERSION,
@@ -303,11 +312,11 @@ class M1Predictor:
                 abstain=True,
                 abstention_reason="RESERVED_HOLDOUT_STOCK",
                 signal="ABSTAIN",
-            )
+            ))
 
         features, abstention = calculate_features_single(symbol, as_of_dt, day_bars)
         if abstention is not None or features is None:
-            return M1Prediction(
+            return self._diagnostic(M1Prediction(
                 symbol=symbol,
                 as_of_ist=as_of_str,
                 model_version=M1_MODEL_VERSION,
@@ -317,7 +326,7 @@ class M1Predictor:
                 abstain=True,
                 abstention_reason=abstention,
                 signal="ABSTAIN",
-            )
+            ))
 
         x_arr = np.array([features], dtype=np.float64)
         p_fav_arr, p_adv_arr = self.model.predict_proba(x_arr)
@@ -331,7 +340,7 @@ class M1Predictor:
         else:
             sig = "NEUTRAL"
 
-        return M1Prediction(
+        return self._diagnostic(M1Prediction(
             symbol=symbol,
             as_of_ist=as_of_str,
             model_version=M1_MODEL_VERSION,
@@ -341,7 +350,7 @@ class M1Predictor:
             abstain=False,
             abstention_reason=None,
             signal=sig,
-        )
+        ))
 
 
 class M1ShadowLogger:

@@ -30,6 +30,7 @@ from quant.research.fusion2 import (
     train_fusion2,
 )
 from quant.research.fusion_m1 import load_verified_hdd_bars
+from quant.research.ml_diagnostics import MlDiagnosticLogger
 
 
 def _day(price: float) -> dict[time, dict[str, float]]:
@@ -149,10 +150,18 @@ def test_artifact_inference_quantiles_and_authority_fail_closed(
         ask_price=Decimal("100"),
         quote_timestamp_utc=request.decision_timestamp.astimezone(UTC),
         source_frame_sha256="a" * 64,
+        diagnostic_logger=MlDiagnosticLogger(tmp_path / "ml-diagnostics.jsonl"),
     )
     assert authority.decision == "NO_TRADE"
     assert any(
         "MODEL_STAGE3_REJECTED" in reason for reason in authority.decision_reasons
+    )
+    diagnostic = json.loads((tmp_path / "ml-diagnostics.jsonl").read_text())
+    assert diagnostic["actionable"] is False
+    assert diagnostic["status"] == "DIAGNOSTIC_ONLY"
+    assert diagnostic["symbol"] == forecast.symbol
+    assert diagnostic["expected_gross_return"] == pytest.approx(
+        forecast.expected_reference_return_bps
     )
     with (manifest.parent / "fusion2.pt").open("ab") as handle:
         handle.write(b"tamper")

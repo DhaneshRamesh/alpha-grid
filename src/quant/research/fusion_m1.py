@@ -752,9 +752,9 @@ def _development_manifest_row(row: dict[str, Any]) -> bool:
 
 
 def load_verified_hdd_bars(
-    hdd_root: Path,
+    hdd_root: Path, *, include_holdout: bool = False
 ) -> tuple[dict[str, dict[str, dict[time, dict[str, float]]]], dict[str, str], str]:
-    """Load only hash-verified development bars without opening holdout bytes."""
+    """Load hash-verified minute bars, development-only unless explicitly requested."""
     manifest_path = (
         hdd_root / "historical/manifests/research_snapshot_manifest_plain_v2.json"
     )
@@ -766,7 +766,9 @@ def load_verified_hdd_bars(
     raw_dir = hdd_root / "historical/raw-dhan"
     for row in manifest["files"]:
         symbol, sid = row["symbol"], row["security_id"]
-        if not _development_manifest_row(row) or symbol in RESERVED_HOLDOUT_STOCKS:
+        if not include_holdout and (
+            not _development_manifest_row(row) or symbol in RESERVED_HOLDOUT_STOCKS
+        ):
             continue
         source = raw_dir / Path(row["path"]).name
         if not source.is_file():
@@ -790,9 +792,10 @@ def load_verified_hdd_bars(
             strict=True,
         ):
             moment = datetime.fromtimestamp(stamp, IST)
-            if moment.date().isoformat() >= TEST_HOLDOUT_START_DATE or not time(
-                9, 15
-            ) <= moment.time() <= time(15, 29):
+            if (
+                (not include_holdout and moment.date().isoformat() >= TEST_HOLDOUT_START_DATE)
+                or not time(9, 15) <= moment.time() <= time(15, 29)
+            ):
                 continue
             dates.setdefault(moment.date().isoformat(), {})[moment.time()] = {
                 "o": float(open_),

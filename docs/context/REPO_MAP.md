@@ -1,5 +1,74 @@
 # Alpha Grid context map
 
+## ML diagnostics-only prediction ledger — 2026-11-17 IST
+
+`src/quant/research/ml_diagnostics.py` supplies `MlDiagnosticLogger`, a
+private, fsynced JSONL ledger at `.local/offline-dev/ml-diagnostics.jsonl`.
+It records only explicitly supplied M1 or Fusion 2 research predictions with
+`actionable: false` and `status: DIAGNOSTIC_ONLY`; it neither imports nor
+writes simulation ledgers, `PaperOrder`, broker code, or `simulation-status.json`.
+`M1Predictor` and Fusion 2's `forecast_to_opportunity_record()` write to that
+ledger by default (or accept a test-specific logger). Fusion records immediately
+before the existing fail-closed opportunity evaluator, which still receives
+`stage3_approved=False`.
+`GET /trade/ml-diagnostics` in `web/server/trading-service.mjs` is an
+authenticated, read-only view of that file: it accepts only a private regular
+file, skips malformed lines, reverses the records, and returns at most 50.
+`web/src/MLDiagnosticsPanel.tsx` polls this endpoint every two seconds and is
+explicitly diagnostic-only; it has no order or simulation controls.
+`src/quant/research/analyze_diagnostics.py` is a standard-library-only,
+read-only terminal analyzer for the same ledger. It skips malformed JSONL,
+reports per-symbol BUY/SELL counts and Fusion expected-return averages, and
+uses `fusion_m1.load_verified_hdd_bars()` for exact same-session 60-minute
+close-to-close reference returns, opting into all hash-verified snapshot bars
+without changing the model reader's development-only default. Missing,
+non-minute-aligned, or unverified bars remain censored (`None`) rather than
+being approximated. Each run also writes an owner-private daily CSV to
+`.local/offline-dev/eod-reports/ml_performance_YYYYMMDD.csv`, retaining empty
+fields for censored forward returns.
+`src/quant/research/aggregate_eod_reports.py` merges the daily EOD CSVs with
+pandas into `master_ml_performance.csv`, removes exact duplicate rows, and
+sorts by parsed signal time. It reads and writes only the diagnostics-report
+directory; it has no model, simulation, or broker integration.
+`src/quant/research/ML_Performance_Analysis.ipynb` is a five-cell notebook for
+visualizing the aggregated reference-return curve and per-symbol directional
+win rate. It drops censored observations and labels both plots as reference
+analysis, not realized execution performance.
+
+## Offline 60-minute M1-style target experiment — 2026-11-17 IST
+
+`src/quant/research/experiments/train_60m_offline.py` is an isolated,
+in-memory research experiment. It reuses the existing causal M1 features
+through T-1, adds completed 1h/4h 15-minute-block momentum and relative-volume
+features plus daily VWAP distance, and labels the return from the open of the
+first post-decision 15-minute block to the close of the fourth (60-minute)
+block. It trains regression and direction heads only on the frozen training
+window and prints MSE, Brier score, and expected/observed holdout return. It
+imports no simulation, order, broker, or execution code and writes no model
+artifact.
+
+## Frozen 15-minute threshold analysis — 2026-11-17 IST
+
+`src/quant/research/experiments/analyze_15m_thresholds.py` is an isolated,
+in-memory 15-minute expected-return experiment. It reuses the verified-HDD
+loader, frozen causal M1 features through T-1, and the exact temporal split
+from the 60-minute experiment; the target is the original M1 15-minute
+close(T+14)-versus-close(T-1) reference return. It reports maximum,
+99th/95th/90th percentiles, the strict `> 15.5 bps` count, and the selected
+signals' mean actual forward reference return. It imports no simulation, order,
+broker, or execution module and writes no artifacts.
+`src/quant/research/experiments/backtest_high_conviction.py` reuses that exact
+in-memory model and temporal holdout, selecting only predictions strictly above
+15.5 bps. It reports modeled net reference return after fixed 15.5 bps Dhan
+friction and 2.0 bps slippage, with win rate and mean net reference return. It
+does not model fills, create orders, or contact a broker.
+`src/quant/research/experiments/export_15m_regression.py` retrains exactly the
+same five-feature in-memory regressor on the verified training split and saves
+an owner-private, immutable joblib artifact at
+`.local/offline-dev/models/15m_regression_v1.joblib`. The artifact includes
+normalization values and snapshot provenance for offline reload only; no
+simulation or execution consumer is wired to it.
+
 ## Agent Workspace Skills & Ponytail Engineering Discipline — 2026-11-16 IST
 
 `.agents/skills/ponytail/SKILL.md`, `.agents/skills/ponytail-review/SKILL.md`, and

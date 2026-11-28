@@ -1,5 +1,73 @@
 # Context decision summaries
 
+## ML diagnostics-only prediction ledger — 2026-11-17 IST
+
+- Added a distinct owner-private JSONL diagnostics sink,
+  `.local/offline-dev/ml-diagnostics.jsonl`, for M1 and Fusion 2 research
+  prediction logging. Both prediction boundaries write there by default.
+- Every entry has `actionable: false` and `status: DIAGNOSTIC_ONLY`; M1 leaves
+  `expected_gross_return` as `null` because it does not predict a payoff.
+- The log is intentionally separate from `simulation-status.json`. No safety
+  gate, `PaperOrder` creation path, broker block, or trade authority changed.
+- The Cockpit exposes the latest 50 records through an authenticated read-only
+  endpoint and a diagnostic table. This UI cannot write the log or promote a
+  model prediction into a trade action.
+- The standalone diagnostics analyzer also evaluates exact, same-session,
+  60-minute close-to-close reference returns from the existing hash-verified
+  historical snapshot, including post-holdout bars only in this analysis path.
+  The model reader remains development-only by default. Missing or non-minute-aligned observations are censored;
+  this is reference OHLCV analysis, never a fill, realized P&L, or execution claim.
+- Each analyzer run exports the individual diagnostic records and any evaluated
+  reference returns to a daily owner-private CSV. Censored outcomes are blank,
+  not zero, so the export does not overstate evaluation coverage.
+- A separate read-only aggregation utility creates a deduplicated chronological
+  master CSV from daily reports. It does not recalculate model outputs, alter
+  diagnostics, or make any execution decision.
+- The ML performance notebook visualizes only matured, directional reference
+  observations from the master CSV. It excludes censored rows and makes no
+  claim about fills, brokerage, or actual trading profitability.
+
+## Offline 60-minute target experiment — 2026-11-17 IST
+
+- Added a separately versioned, offline-only M1-style experiment that keeps the
+  frozen causal feature extractor and replaces only the research label with a
+  60-minute, four-15-minute-block forward return. Version 2 appends only
+  completed 1h/4h momentum, relative-volume, and daily VWAP-distance features.
+- It evaluates on the temporal holdout and prints MSE, Brier score, predicted
+  average return, and observed average return. It cannot write artifacts into
+  the deployed model path or produce `PaperOrder`s.
+
+## Frozen 15-minute threshold distribution — 2026-11-17 IST
+
+- Replaced the unavailable frozen-artifact path with an in-memory 15-minute
+  expected-return regression experiment. It uses the verified-HDD loader,
+  frozen causal M1 features through T-1, and the same temporal split as the
+  offline 60-minute experiment. Its target matches the original M1 convention:
+  `close(T+14) / close(T-1) - 1`.
+- The report uses a strict `> 15.5 bps` cutoff and evaluates only temporal
+  holdout reference returns. It is not a fill, profitability, promotion, or
+  execution analysis; it makes no model, order, or simulation change.
+
+## High-conviction 15-minute reference-return backtest — 2026-11-18 IST
+
+- Added a thin, offline-only backtest that reuses the 15-minute regression
+  model, features, and temporal holdout without reimplementing them. It selects
+  only predictions strictly above 15.5 bps and subtracts a fixed 17.5 bps
+  modeled cost (15.5 bps friction plus 2.0 bps slippage).
+- The total, win rate, and mean are explicitly reference-return calculations,
+  not fills, realized P&L, a broker-cost validation, or an authorization to
+  create orders.
+
+## Offline 15-minute regression artifact — 2026-11-18 IST
+
+- Added a dedicated exporter that reuses the five-feature causal model fit and
+  verified training split from the 15-minute threshold experiment. It writes
+  the trained estimator, training-only normalization, target convention, and
+  snapshot root to an owner-private joblib artifact.
+- The output writer creates the local model directory as needed and refuses to
+  replace an existing artifact. The artifact is not loaded by simulation or
+  execution code and confers no trading authority.
+
 ## PaperOrder Virtual Serialization in Simulation Status — 2026-11-16 IST
 
 - **Requirement & Scope**:

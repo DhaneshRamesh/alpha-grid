@@ -4,8 +4,8 @@
     "blob_rule": "SHA256(UTF8(\"blob\\0\" + content_sha256))",
     "tree_rule": "SHA256(UTF8(\"tree\\0\" + concat(kind + \"\\0\" + name + \"\\0\" + sha256 + \"\\n\")))",
     "scope": "Existing Git-tracked working files plus explicit supportFiles; excludes this manifest",
-    "root_sha256": "37997946715ee0ac0e174f072c4b9b48919b89fb661dbef795cedc0ab50671ca",
-    "file_count": 367,
+    "root_sha256": "e31a8870acd125c87496745af32b3dba26c4cf513bd8af2f0d55ae10d51f7e07",
+    "file_count": 383,
     "files": {
         ".agents/skills/ponytail-audit/SKILL.md": {
             "content_sha256": "2b3223a02c386d1263e1b08343cb8eb3a53e444cdafb1d79e26c8ec2a8fcad28",
@@ -188,12 +188,12 @@
             "sha256": "05f5e6910bc6757eae365a4a1393430af768fa65ec1989be59ac636d3140b145"
         },
         "docs/context/DECISIONS.md": {
-            "content_sha256": "6bf1b57bd63f0e93939d08c5ed25f20be88ea4d5d8ad3ec3ae4eca9a4d2e9063",
-            "sha256": "ca03fc4b5710798a8ce44e59816fa958de44c529cd0a6e369ee856ba3a95b11b"
+            "content_sha256": "ee0414cdd858d55002b0cc03e5db670473c23e28d0e4379c8e77ec26cf8612b6",
+            "sha256": "a76b23eadd9834eb8366795fad4a64e28d7255e610bdf0c25cb003b4ed8fefbd"
         },
         "docs/context/REPO_MAP.md": {
-            "content_sha256": "6a9b410970619b546a7677ea0e4e33a0890663ea797d8d0aee9271fc2c975aa4",
-            "sha256": "e8545ac4ddf957d20feafea65116d5f3da7c65af2a28d28e025c32b0a344520a"
+            "content_sha256": "026716b9e459a6db488a47e93fb51101bc19845659abcf0f204f2c5dcaa06ca8",
+            "sha256": "74c21df6466129d7a0c5b90d73a34bd1c045b0eabc9495ed33df5ac94f38721b"
         },
         "docs/cross-equity-adaptive-v2-2026-11-03.md": {
             "content_sha256": "f378be1e97de311bc533cfd86139b6531c7938410b4bc2428595c7dcc2c34d2e",
@@ -875,9 +875,21 @@
             "content_sha256": "caffbc87b9ad01a5e11668b97ba83ffa43c37eadeb9c64f463c9ad4f908f730b",
             "sha256": "3d8d6f956aa35ce8664c21c4d26c96fc429e853784d35cce3a02e836edcb35fd"
         },
+        "src/quant/research/ML_Performance_Analysis.ipynb": {
+            "content_sha256": "e56e2051295ae901b616cd130ba30a5db8abbf6c2110e0ba0a27c85ea9fc8816",
+            "sha256": "549cb4c1beee5af102b9d2256ed8c294789b98ad9e2c3f656e910c794727d99f"
+        },
         "src/quant/research/__init__.py": {
             "content_sha256": "80d509c01e050da8441f6cf9a6e4dea668481f669acf18dd770397389fff63b7",
             "sha256": "f6187e151f0a233b8a9ee6845e0918140f04e3888bd6105b870218e342712825"
+        },
+        "src/quant/research/aggregate_eod_reports.py": {
+            "content_sha256": "5cd701e92878c5aedcf5503a8be03dc20483175e37f7284c103371e20a07fd73",
+            "sha256": "378165e6d4a994a2bcd0ffa234e7c9aeda97a554d132ea7cf3263bbc36c693ff"
+        },
+        "src/quant/research/analyze_diagnostics.py": {
+            "content_sha256": "2a9399bc4bd5736ac9bf52615ac06c3848ec829bfea10b4613c84855c41ea390",
+            "sha256": "1ca3ab31a0c1aac9f2317d528b9e0a0e5502a8b22c565a9cbf3868c2caa4c10e"
         },
         "src/quant/research/baselines.py": {
             "content_sha256": "fe37dd6bf473515a3a80305966cbf34da700fa86975048c08c0f1d39a796d874",
@@ -899,17 +911,37 @@
             "content_sha256": "fa37d85eee4db29527644f8ece31f6a298cf5ec0085432003ef4327b20569cf3",
             "sha256": "447445c6b29b6a2c4d42e603d07e2f21fae0fc9f61ae467d16605ca50cdb1aca"
         },
+        "src/quant/research/experiments/__init__.py": {
+            "content_sha256": "4bf1c0ec63e8f6e6bbc4b8100b68f01f5b74409fffb00d872782c7084b4e81d0",
+            "sha256": "237a05e7f451fd494f18441c976dcd0c172244304090f44f6ba106341653d3ab"
+        },
+        "src/quant/research/experiments/analyze_15m_thresholds.py": {
+            "content_sha256": "02c738ad59214410dfbf662f71179a7623f8e271455ac741e6bd1c1a11673836",
+            "sha256": "22539f12e6370957a8854ecf2a2c76c963621125d68a3d558d9018c9cccb0515"
+        },
+        "src/quant/research/experiments/backtest_high_conviction.py": {
+            "content_sha256": "d11e3f66546d92d0287a6d84048c7fa0e0894e8604adcb42d321052cbb857e2e",
+            "sha256": "c41ec9b3c33905a655a9bea37fe063352598f48bf408f503a05b347acbf0743e"
+        },
+        "src/quant/research/experiments/export_15m_regression.py": {
+            "content_sha256": "b2711abfae902c7ef77a5acc521b83b1c14370fb33ec67c98d2c7cc9cc05937f",
+            "sha256": "030ea032ca3fa30569862c7079ae4a1fec93c474b182fe6cd3342ad8d0ab906b"
+        },
+        "src/quant/research/experiments/train_60m_offline.py": {
+            "content_sha256": "f626985b1659fece8fe171f99e08266886347bb148cd7aa15c953102ab696a39",
+            "sha256": "07cd4cbd1188d5fac8932cdfc1b86870a2a6476435c7954b52e06a7dea1a0d71"
+        },
         "src/quant/research/fusion2.py": {
-            "content_sha256": "7e98d33f9d69c1d7f3f8f5f35265e4b79dbe494aa72680da5d79151713a07abd",
-            "sha256": "4d4c335c499d4502db38bd2329e6f4fb7988c492be255c3b2489ba3e5948acf9"
+            "content_sha256": "639b2c1097421e3ca5e79284b225c19ae09e92296b20ea5eb11ff49506417add",
+            "sha256": "32f83c83eb4e73a2c5a18bfe9fdac9debc03aa023fc489cf069de72473379f04"
         },
         "src/quant/research/fusion2_shadow.py": {
             "content_sha256": "742ba996f82be316fb67e1e63d039c68a828f1cb3e64c3d5e3b73fc8ce5e68de",
             "sha256": "0b4b11b1631bed2dd4ba095fceaa6b4b36eea2935cf57565d22a273ff7adccc3"
         },
         "src/quant/research/fusion_m1.py": {
-            "content_sha256": "11d04434361e72b7aa8617d9a343ac2d3ec93bff39806e471cb2e39f74c42e65",
-            "sha256": "b9dca2b3b3f7ba056c7895d6e8b6a352e49868d5925d1cd3c57181397bca7022"
+            "content_sha256": "d27947b0c0f0afc3f30aeb7a566105d92f16f362ff8ec9239d12569c8dd791c2",
+            "sha256": "4e8888c1b7da848fe7540e02b70f72f7599da18631b60fabe1f11e36162e1cb3"
         },
         "src/quant/research/inference.py": {
             "content_sha256": "dd2f9307a08a88ff0e267ec81af257de49ed63d30f2f1b38466abd676d34e881",
@@ -928,8 +960,12 @@
             "sha256": "a0eab5c0aabd1f8b9c380441f86165f26a7054f8984af89e525879ab72737914"
         },
         "src/quant/research/m1_pipeline.py": {
-            "content_sha256": "83801b6b6e156a29e314e0a935b32bdeff8d1b9b46df6ea6ae946f874899df33",
-            "sha256": "87e07d261ac1faa8ccab3f47568f2b411d3202f943d56421719a50115a1cb629"
+            "content_sha256": "99db92f6b4cb91cc0e4555eb66346ac5db652721dd6ed80b5cd82c31736ae52b",
+            "sha256": "c4163a6a086e9af094def84354c0315723ef613326661ee3d064fcffa1e88e00"
+        },
+        "src/quant/research/ml_diagnostics.py": {
+            "content_sha256": "d7e49e404bcd5c166b4b292a0d2a4140e9c5d77b647f9cb5f135a78831f090fb",
+            "sha256": "f9b3add95e90adde07df81e0f876a99af23f1a055b873fd6efa61e909fa3b41e"
         },
         "src/quant/research/order_book_imbalance.py": {
             "content_sha256": "d2fc928abad15472c585d1ddba210c1f66eedffaadf3f35f4e25c6e2a5b2d4ee",
@@ -1003,6 +1039,22 @@
             "content_sha256": "bd36085b525809ff7fe6c3eae1704b0d4281f65ce752e1f8319f4b1540eb6f4e",
             "sha256": "27cab1c0e10881894c7ef2914d7f0c3f883d2a5a31bff38a4e440796a0d4be54"
         },
+        "tests/test_aggregate_eod_reports.py": {
+            "content_sha256": "576830ab4089d33074bc55f4882c401b9caf8fcd133bc238d97ce4cf06c36e13",
+            "sha256": "769066f61c94d0ace870368ff236636ac9d3df6d7ef74a4f3bda29db23e58f14"
+        },
+        "tests/test_analyze_15m_thresholds.py": {
+            "content_sha256": "7d21aeb5d90e1b5a04a99e31740197ecbfad9997f984122fc80c211cf4dcf67c",
+            "sha256": "3843905516f9ec68fa6eb098d9a3063f466cae4c532c8973be4511e323bc5f39"
+        },
+        "tests/test_analyze_diagnostics.py": {
+            "content_sha256": "352e59de0193ccf5a2bfb0aad2d6355486d0cf9fbec8f9610ab4d2ced112e00c",
+            "sha256": "5cd39cea15f8846b39c002c2f5be9a0d1ed17e2eb02185a4a28faa75052d2f91"
+        },
+        "tests/test_backtest_high_conviction.py": {
+            "content_sha256": "d961aa33532ef147816d16161a4f69ad37b8db723db39e6c30c9882945405214",
+            "sha256": "6263cbf0574d4f3da296c9f0af6f97735beffd9efce5563fe8416dd0fe2d58b5"
+        },
         "tests/test_capture_plan.py": {
             "content_sha256": "ae81a3be7d869458ba7e4a239622f4bb7b3b3318b95c016df9e2653512cffbfa",
             "sha256": "faec402af807d313e241fe968af51fea99bfcf17839cc2af3ab238cd150a3c8b"
@@ -1071,6 +1123,10 @@
             "content_sha256": "88da88cff78957ec86ee4e0d69e6354c6cf8f7434c800b13a2dfa0df5c4e90d6",
             "sha256": "d8130347e587663154cb4d85bad33b0e7026c71418ba63ba35c0293904d6b54f"
         },
+        "tests/test_export_15m_regression.py": {
+            "content_sha256": "4a1acc2d997e73d351748a081691f3efb665fc6b513406d3f0c73cbb2900ea19",
+            "sha256": "b70d2fa0141cae6e668b4cf1bdf40f0896df5697573e1d89703625e8bb7232aa"
+        },
         "tests/test_feed_monitor.py": {
             "content_sha256": "033ba62bde785ef1dd8dd7fad26a3cf84284993e7f16f89a8a70c65696f760b5",
             "sha256": "ee2fd531cf2bbaaf2e18e403834959a4102139e22f9234ecbb45302cb00fccac"
@@ -1084,8 +1140,8 @@
             "sha256": "62ae35daad9ff0c6bf4519db1b414b406124e34fadcacf44b1e6d75e957c8e35"
         },
         "tests/test_fusion2.py": {
-            "content_sha256": "db3fc23d520006a28000940a7be978a74f265d8eac30a211cac8fcbfc45e0d80",
-            "sha256": "227aade65f932d0cabf100c0b36736a5c48ae0a1234eec3a4e97792a4024d05f"
+            "content_sha256": "e29937ab119e1cecfbc9a010776497ba3e0c8ffbe7eea0532eaaae1e04bf6a76",
+            "sha256": "712e53f14825c12d63fcd553658f4e2b4b0c01c1964c74b4d3f1179832afcdc3"
         },
         "tests/test_fusion2_replay.py": {
             "content_sha256": "cd200f6be4428843289999213e177a532464f9bd4ef4a6fb1c9b6a5cbe2eb36d",
@@ -1140,8 +1196,8 @@
             "sha256": "faf5e9b1f4a81bb527a43f168a5b6abf9239c58f9f3cddd6a761b275dab34fca"
         },
         "tests/test_m1_pipeline.py": {
-            "content_sha256": "4c9ed655efd1e922b3336b163fc6f8181f8910af2b05b26c983d5749275de52d",
-            "sha256": "1b948d9159a4c20c99a0548bb6d50e0284d0b0000939df1a1393faa39b0f110e"
+            "content_sha256": "ab48f6a9fec9bd1e2161678ccb78427e4f4435e779bfe56255dbd925f553f77c",
+            "sha256": "fdcd0aae4380b2ad5569aa517a853072a8d350528214e208bc3e7bdd43f081c8"
         },
         "tests/test_noise_reduction.py": {
             "content_sha256": "5efa1175ed3d54aab3b41f945e0007e7fe0d30ec9a5930f3a9c900b370e38fb2",
@@ -1206,6 +1262,10 @@
         "tests/test_research_validation.py": {
             "content_sha256": "c6f43acfd756ed54ae513911fa2c25dad3dd8e4a082e5a3b56c0f21c9e87cc37",
             "sha256": "b4bdb701c34080c973e4c5620e5e5d257eaadf43e6290f2ff32db8d68e1347b6"
+        },
+        "tests/test_train_60m_offline.py": {
+            "content_sha256": "d9f74dc924cc333f71b65b8e421e7690336a4fece2ba20091c7be0ba5da15169",
+            "sha256": "fa54529fce9b80269e9660e5d1d2066ece75c0b6941e619909a2b1d30e51a6d1"
         },
         "tests/test_weekly_relative_strength_v1.py": {
             "content_sha256": "b035df854d6542b6989f493f15224648a3bb05db33b6f7927534363d4ba62e0f",
@@ -1356,12 +1416,12 @@
             "sha256": "bc0468ad6f97f8a7ea31c30e794e2723da3344849d9bfd465350a613994f0f5c"
         },
         "web/server/trading-service.mjs": {
-            "content_sha256": "62ec97f54599666cf29659c9dbbb22dc4c07a724f27f8436fcf0b198d231e22b",
-            "sha256": "fc1a0faaa7cfa80f25e89b7859b45cfb9cd1643cc86b5c83744fd71153ca01ab"
+            "content_sha256": "6b2d753f6b74c04a45ec49494966b6ed1d8e02cc386af28e82cbefdef119ac9b",
+            "sha256": "6117dcda56ab6c806e42740216b102191b7f2ba9fe493d05974aaa3acb625cfd"
         },
         "web/server/trading-service.test.mjs": {
-            "content_sha256": "30280bda2c2d8b8d0601df7d75a7272faefe54cd9b4ef4dca99e35a80ca397e5",
-            "sha256": "92be3448eb1365caf3a6d7acbb85706c4f355f59be6a4ea7420bb3482566e3c2"
+            "content_sha256": "f9d3d73f6bf6fb446c07f763a0a79dd7b95f274f24cc82b4985a9be951fcf649",
+            "sha256": "e09e5a2e05adc06bd93924ae8391e075899808546d12804dd633e5922caf20d1"
         },
         "web/src/App.test.tsx": {
             "content_sha256": "a54ea712c00774fcb53a44ae58ef43d1cb768a43c2a3d25cad32f112e4be93c9",
@@ -1384,8 +1444,8 @@
             "sha256": "ec354681987caa501b76ebca9eb3b81cfcc04bb39125df0ce5c7c53aa7bc6520"
         },
         "web/src/CommandCenter.tsx": {
-            "content_sha256": "b4ee20d81687597cc1dd5823b21ebf5a41689e1af68c880f69c5aef72022ccec",
-            "sha256": "4221af8096c0930a1b07f3a60cbf07984d25fae528407fb50666678a58db6e3a"
+            "content_sha256": "2a947a25cf3e2c1290763182b7d39cf535d6100b06bdafb3d5621fc855b15807",
+            "sha256": "0b6f12e4804262bf44d7e9b2379b1fab17e6638e1524daa6876a09b7197a2c20"
         },
         "web/src/LiveMonitor.test.tsx": {
             "content_sha256": "1e35bac42e1066a6bd461dfe1b8c11ea5df727e836ccbb0f1df68c29bb8115ca",
@@ -1394,6 +1454,10 @@
         "web/src/LiveMonitor.tsx": {
             "content_sha256": "66b46ee3c3e4f4730e3c5c910f55cf6af29859851a7c6da39210f93af3a76df2",
             "sha256": "0862a961cc513858c8ed817c0ba03c7e93bbc36f7b667eef233ee7d8974df561"
+        },
+        "web/src/MLDiagnosticsPanel.tsx": {
+            "content_sha256": "cb168d2b0cfac16614a9a1888467dce6bb01701cfa46c8610034c81c26045582",
+            "sha256": "0e6af645e53e0bab2b2e1ef844202dfa807532b5857979af2bd2c31248d2bd8f"
         },
         "web/src/PaperWorkspace.test.tsx": {
             "content_sha256": "48752d9d41ecebe79e29380aac8fadb44b179dd918e9a712a372df555ca00d3a",
@@ -1464,8 +1528,8 @@
             "sha256": "945ef9a6c2ee1172ba378094e9309386c1f2082d46d7e656becdf833e7e4d31f"
         },
         "web/src/styles.css": {
-            "content_sha256": "5aa456a33eb4f90e4d29d7bc4b81df2e30ba05d779906f4b39066ec4b49e1036",
-            "sha256": "1695c65315b92b3338c27b3e7ab65845fab4b47f3725786f53c9620fd0e6b217"
+            "content_sha256": "d62f5931fe9f1cac140d6c259b78ac4ff89a5187042833e139b77b7954946676",
+            "sha256": "4885aa4a3e43f4127ae2569b0a8a51948ea16b7f48270d86a26c2b391a020344"
         },
         "web/tsconfig.json": {
             "content_sha256": "ca5e7e9a941ee305dfc0f3a13cf01c4ef79afb309a04d27eeb7a0aafb1c61dcb",
@@ -1478,7 +1542,7 @@
     },
     "directories": {
         ".": {
-            "sha256": "37997946715ee0ac0e174f072c4b9b48919b89fb661dbef795cedc0ab50671ca",
+            "sha256": "e31a8870acd125c87496745af32b3dba26c4cf513bd8af2f0d55ae10d51f7e07",
             "children": [
                 {
                     "name": ".agents",
@@ -1523,7 +1587,7 @@
                 {
                     "name": "docs",
                     "kind": "tree",
-                    "sha256": "604de50267b8c44d28e736cedf4a3a0eb256059ac5e7427ce78085406d36c4a5"
+                    "sha256": "6bc3c5aa78addf10d0fc533dc1ee679eb6484ad32c61180fbf9d671c169a7879"
                 },
                 {
                     "name": "infra",
@@ -1548,12 +1612,12 @@
                 {
                     "name": "src",
                     "kind": "tree",
-                    "sha256": "e944b9f633c8ff7d9490ede921c52f00575e54dce3a0e7584f1567c60f7c2d5e"
+                    "sha256": "bd2452837eccd9c51ab9836c4dee9f5553172ccd12ecc19193c2061b4d6fb2a1"
                 },
                 {
                     "name": "tests",
                     "kind": "tree",
-                    "sha256": "4990667236f35ff542aa688bf38137364625db53ef9c0e6c42bd5a0f4f19b9e6"
+                    "sha256": "50cd378fd1d8f23ae88460148c11c1851aef83c175ec007ee9dbbcf4ce69a8d4"
                 },
                 {
                     "name": "tools",
@@ -1568,7 +1632,7 @@
                 {
                     "name": "web",
                     "kind": "tree",
-                    "sha256": "09075fd0819600dcba90329e3b7de4fad1193d11f0cadb6538c36f3703afd6ec"
+                    "sha256": "8dec3e4914b6533825b1e9783cbfa51d1e670d7cf13e343c4d68e7454775ed05"
                 }
             ]
         },
@@ -1688,7 +1752,7 @@
             ]
         },
         "docs": {
-            "sha256": "604de50267b8c44d28e736cedf4a3a0eb256059ac5e7427ce78085406d36c4a5",
+            "sha256": "6bc3c5aa78addf10d0fc533dc1ee679eb6484ad32c61180fbf9d671c169a7879",
             "children": [
                 {
                     "name": "benchmarks",
@@ -1698,7 +1762,7 @@
                 {
                     "name": "context",
                     "kind": "tree",
-                    "sha256": "3e1974b49293c6111d8c2d0494996e7d822a3781a491ab49095a97814c855416"
+                    "sha256": "806d322e69448d54ee2880782fe17dfce8e97729cfad90de49d4a1c1098d4bd1"
                 },
                 {
                     "name": "cross-equity-adaptive-v2-2026-11-03.md",
@@ -2088,17 +2152,17 @@
             ]
         },
         "docs/context": {
-            "sha256": "3e1974b49293c6111d8c2d0494996e7d822a3781a491ab49095a97814c855416",
+            "sha256": "806d322e69448d54ee2880782fe17dfce8e97729cfad90de49d4a1c1098d4bd1",
             "children": [
                 {
                     "name": "DECISIONS.md",
                     "kind": "blob",
-                    "sha256": "ca03fc4b5710798a8ce44e59816fa958de44c529cd0a6e369ee856ba3a95b11b"
+                    "sha256": "a76b23eadd9834eb8366795fad4a64e28d7255e610bdf0c25cb003b4ed8fefbd"
                 },
                 {
                     "name": "REPO_MAP.md",
                     "kind": "blob",
-                    "sha256": "e8545ac4ddf957d20feafea65116d5f3da7c65af2a28d28e025c32b0a344520a"
+                    "sha256": "74c21df6466129d7a0c5b90d73a34bd1c045b0eabc9495ed33df5ac94f38721b"
                 }
             ]
         },
@@ -2843,17 +2907,17 @@
             ]
         },
         "src": {
-            "sha256": "e944b9f633c8ff7d9490ede921c52f00575e54dce3a0e7584f1567c60f7c2d5e",
+            "sha256": "bd2452837eccd9c51ab9836c4dee9f5553172ccd12ecc19193c2061b4d6fb2a1",
             "children": [
                 {
                     "name": "quant",
                     "kind": "tree",
-                    "sha256": "d76f10c96a6402a08797c17023fb3b5a21f49436ec8baec200c9244232c53915"
+                    "sha256": "25fa05459d2eb2fae46c402ada8eba05244d2920e1fa755ee561b513761bd09b"
                 }
             ]
         },
         "src/quant": {
-            "sha256": "d76f10c96a6402a08797c17023fb3b5a21f49436ec8baec200c9244232c53915",
+            "sha256": "25fa05459d2eb2fae46c402ada8eba05244d2920e1fa755ee561b513761bd09b",
             "children": [
                 {
                     "name": "__init__.py",
@@ -2898,7 +2962,7 @@
                 {
                     "name": "research",
                     "kind": "tree",
-                    "sha256": "3e4ab13a375a94ea71db9704daad258a051b7a1497256f755174ebc2578ffc4f"
+                    "sha256": "31ebbbc543c0a48434ac1847d389297cb43198e831646ec4c51989f45dbac6cd"
                 },
                 {
                     "name": "storage",
@@ -3168,12 +3232,27 @@
             ]
         },
         "src/quant/research": {
-            "sha256": "3e4ab13a375a94ea71db9704daad258a051b7a1497256f755174ebc2578ffc4f",
+            "sha256": "31ebbbc543c0a48434ac1847d389297cb43198e831646ec4c51989f45dbac6cd",
             "children": [
+                {
+                    "name": "ML_Performance_Analysis.ipynb",
+                    "kind": "blob",
+                    "sha256": "549cb4c1beee5af102b9d2256ed8c294789b98ad9e2c3f656e910c794727d99f"
+                },
                 {
                     "name": "__init__.py",
                     "kind": "blob",
                     "sha256": "f6187e151f0a233b8a9ee6845e0918140f04e3888bd6105b870218e342712825"
+                },
+                {
+                    "name": "aggregate_eod_reports.py",
+                    "kind": "blob",
+                    "sha256": "378165e6d4a994a2bcd0ffa234e7c9aeda97a554d132ea7cf3263bbc36c693ff"
+                },
+                {
+                    "name": "analyze_diagnostics.py",
+                    "kind": "blob",
+                    "sha256": "1ca3ab31a0c1aac9f2317d528b9e0a0e5502a8b22c565a9cbf3868c2caa4c10e"
                 },
                 {
                     "name": "baselines.py",
@@ -3201,9 +3280,14 @@
                     "sha256": "447445c6b29b6a2c4d42e603d07e2f21fae0fc9f61ae467d16605ca50cdb1aca"
                 },
                 {
+                    "name": "experiments",
+                    "kind": "tree",
+                    "sha256": "af43b2e37d155231678094fcd29c44191e4ba9252f13d548d59398919e2a2d62"
+                },
+                {
                     "name": "fusion2.py",
                     "kind": "blob",
-                    "sha256": "4d4c335c499d4502db38bd2329e6f4fb7988c492be255c3b2489ba3e5948acf9"
+                    "sha256": "32f83c83eb4e73a2c5a18bfe9fdac9debc03aa023fc489cf069de72473379f04"
                 },
                 {
                     "name": "fusion2_shadow.py",
@@ -3213,7 +3297,7 @@
                 {
                     "name": "fusion_m1.py",
                     "kind": "blob",
-                    "sha256": "b9dca2b3b3f7ba056c7895d6e8b6a352e49868d5925d1cd3c57181397bca7022"
+                    "sha256": "4e8888c1b7da848fe7540e02b70f72f7599da18631b60fabe1f11e36162e1cb3"
                 },
                 {
                     "name": "inference.py",
@@ -3238,7 +3322,12 @@
                 {
                     "name": "m1_pipeline.py",
                     "kind": "blob",
-                    "sha256": "87e07d261ac1faa8ccab3f47568f2b411d3202f943d56421719a50115a1cb629"
+                    "sha256": "c4163a6a086e9af094def84354c0315723ef613326661ee3d064fcffa1e88e00"
+                },
+                {
+                    "name": "ml_diagnostics.py",
+                    "kind": "blob",
+                    "sha256": "f9b3add95e90adde07df81e0f876a99af23f1a055b873fd6efa61e909fa3b41e"
                 },
                 {
                     "name": "order_book_imbalance.py",
@@ -3282,6 +3371,36 @@
                 }
             ]
         },
+        "src/quant/research/experiments": {
+            "sha256": "af43b2e37d155231678094fcd29c44191e4ba9252f13d548d59398919e2a2d62",
+            "children": [
+                {
+                    "name": "__init__.py",
+                    "kind": "blob",
+                    "sha256": "237a05e7f451fd494f18441c976dcd0c172244304090f44f6ba106341653d3ab"
+                },
+                {
+                    "name": "analyze_15m_thresholds.py",
+                    "kind": "blob",
+                    "sha256": "22539f12e6370957a8854ecf2a2c76c963621125d68a3d558d9018c9cccb0515"
+                },
+                {
+                    "name": "backtest_high_conviction.py",
+                    "kind": "blob",
+                    "sha256": "c41ec9b3c33905a655a9bea37fe063352598f48bf408f503a05b347acbf0743e"
+                },
+                {
+                    "name": "export_15m_regression.py",
+                    "kind": "blob",
+                    "sha256": "030ea032ca3fa30569862c7079ae4a1fec93c474b182fe6cd3342ad8d0ab906b"
+                },
+                {
+                    "name": "train_60m_offline.py",
+                    "kind": "blob",
+                    "sha256": "07cd4cbd1188d5fac8932cdfc1b86870a2a6476435c7954b52e06a7dea1a0d71"
+                }
+            ]
+        },
         "src/quant/storage": {
             "sha256": "879104ab2678b6929ec641b6061b07570d54cf314bdd896d2171fdbd16eb63e4",
             "children": [
@@ -3308,7 +3427,7 @@
             ]
         },
         "tests": {
-            "sha256": "4990667236f35ff542aa688bf38137364625db53ef9c0e6c42bd5a0f4f19b9e6",
+            "sha256": "50cd378fd1d8f23ae88460148c11c1851aef83c175ec007ee9dbbcf4ce69a8d4",
             "children": [
                 {
                     "name": "test_acquisition_cli.py",
@@ -3339,6 +3458,26 @@
                     "name": "test_acquisition_status.py",
                     "kind": "blob",
                     "sha256": "27cab1c0e10881894c7ef2914d7f0c3f883d2a5a31bff38a4e440796a0d4be54"
+                },
+                {
+                    "name": "test_aggregate_eod_reports.py",
+                    "kind": "blob",
+                    "sha256": "769066f61c94d0ace870368ff236636ac9d3df6d7ef74a4f3bda29db23e58f14"
+                },
+                {
+                    "name": "test_analyze_15m_thresholds.py",
+                    "kind": "blob",
+                    "sha256": "3843905516f9ec68fa6eb098d9a3063f466cae4c532c8973be4511e323bc5f39"
+                },
+                {
+                    "name": "test_analyze_diagnostics.py",
+                    "kind": "blob",
+                    "sha256": "5cd39cea15f8846b39c002c2f5be9a0d1ed17e2eb02185a4a28faa75052d2f91"
+                },
+                {
+                    "name": "test_backtest_high_conviction.py",
+                    "kind": "blob",
+                    "sha256": "6263cbf0574d4f3da296c9f0af6f97735beffd9efce5563fe8416dd0fe2d58b5"
                 },
                 {
                     "name": "test_capture_plan.py",
@@ -3426,6 +3565,11 @@
                     "sha256": "d8130347e587663154cb4d85bad33b0e7026c71418ba63ba35c0293904d6b54f"
                 },
                 {
+                    "name": "test_export_15m_regression.py",
+                    "kind": "blob",
+                    "sha256": "b70d2fa0141cae6e668b4cf1bdf40f0896df5697573e1d89703625e8bb7232aa"
+                },
+                {
                     "name": "test_feed_monitor.py",
                     "kind": "blob",
                     "sha256": "ee2fd531cf2bbaaf2e18e403834959a4102139e22f9234ecbb45302cb00fccac"
@@ -3443,7 +3587,7 @@
                 {
                     "name": "test_fusion2.py",
                     "kind": "blob",
-                    "sha256": "227aade65f932d0cabf100c0b36736a5c48ae0a1234eec3a4e97792a4024d05f"
+                    "sha256": "712e53f14825c12d63fcd553658f4e2b4b0c01c1964c74b4d3f1179832afcdc3"
                 },
                 {
                     "name": "test_fusion2_replay.py",
@@ -3513,7 +3657,7 @@
                 {
                     "name": "test_m1_pipeline.py",
                     "kind": "blob",
-                    "sha256": "1b948d9159a4c20c99a0548bb6d50e0284d0b0000939df1a1393faa39b0f110e"
+                    "sha256": "fdcd0aae4380b2ad5569aa517a853072a8d350528214e208bc3e7bdd43f081c8"
                 },
                 {
                     "name": "test_noise_reduction.py",
@@ -3594,6 +3738,11 @@
                     "name": "test_research_validation.py",
                     "kind": "blob",
                     "sha256": "b4bdb701c34080c973e4c5620e5e5d257eaadf43e6290f2ff32db8d68e1347b6"
+                },
+                {
+                    "name": "test_train_60m_offline.py",
+                    "kind": "blob",
+                    "sha256": "fa54529fce9b80269e9660e5d1d2066ece75c0b6941e619909a2b1d30e51a6d1"
                 },
                 {
                     "name": "test_weekly_relative_strength_v1.py",
@@ -3708,7 +3857,7 @@
             ]
         },
         "web": {
-            "sha256": "09075fd0819600dcba90329e3b7de4fad1193d11f0cadb6538c36f3703afd6ec",
+            "sha256": "8dec3e4914b6533825b1e9783cbfa51d1e670d7cf13e343c4d68e7454775ed05",
             "children": [
                 {
                     "name": ".prettierignore",
@@ -3743,12 +3892,12 @@
                 {
                     "name": "server",
                     "kind": "tree",
-                    "sha256": "f23ea8086c260977f25fe316c91447d9affac3ea2b6253fa16d0e66c6482f5d8"
+                    "sha256": "5a2c79abc90a6053cad64bcb4e2954210b8adfca1439ccaf2a14f7ec06c43949"
                 },
                 {
                     "name": "src",
                     "kind": "tree",
-                    "sha256": "95914845eee28381b5368b4ca42b2e1e056ba7c2eb6ca959444c79be5995b4d1"
+                    "sha256": "47ff48931ae8ac91f33c0e5af9c792343dee561b49b18ceaa134c40359d75f00"
                 },
                 {
                     "name": "tsconfig.json",
@@ -3793,7 +3942,7 @@
             ]
         },
         "web/server": {
-            "sha256": "f23ea8086c260977f25fe316c91447d9affac3ea2b6253fa16d0e66c6482f5d8",
+            "sha256": "5a2c79abc90a6053cad64bcb4e2954210b8adfca1439ccaf2a14f7ec06c43949",
             "children": [
                 {
                     "name": "dhan-account.mjs",
@@ -3823,17 +3972,17 @@
                 {
                     "name": "trading-service.mjs",
                     "kind": "blob",
-                    "sha256": "fc1a0faaa7cfa80f25e89b7859b45cfb9cd1643cc86b5c83744fd71153ca01ab"
+                    "sha256": "6117dcda56ab6c806e42740216b102191b7f2ba9fe493d05974aaa3acb625cfd"
                 },
                 {
                     "name": "trading-service.test.mjs",
                     "kind": "blob",
-                    "sha256": "92be3448eb1365caf3a6d7acbb85706c4f355f59be6a4ea7420bb3482566e3c2"
+                    "sha256": "e09e5a2e05adc06bd93924ae8391e075899808546d12804dd633e5922caf20d1"
                 }
             ]
         },
         "web/src": {
-            "sha256": "95914845eee28381b5368b4ca42b2e1e056ba7c2eb6ca959444c79be5995b4d1",
+            "sha256": "47ff48931ae8ac91f33c0e5af9c792343dee561b49b18ceaa134c40359d75f00",
             "children": [
                 {
                     "name": "App.test.tsx",
@@ -3863,7 +4012,7 @@
                 {
                     "name": "CommandCenter.tsx",
                     "kind": "blob",
-                    "sha256": "4221af8096c0930a1b07f3a60cbf07984d25fae528407fb50666678a58db6e3a"
+                    "sha256": "0b6f12e4804262bf44d7e9b2379b1fab17e6638e1524daa6876a09b7197a2c20"
                 },
                 {
                     "name": "LiveMonitor.test.tsx",
@@ -3874,6 +4023,11 @@
                     "name": "LiveMonitor.tsx",
                     "kind": "blob",
                     "sha256": "0862a961cc513858c8ed817c0ba03c7e93bbc36f7b667eef233ee7d8974df561"
+                },
+                {
+                    "name": "MLDiagnosticsPanel.tsx",
+                    "kind": "blob",
+                    "sha256": "0e6af645e53e0bab2b2e1ef844202dfa807532b5857979af2bd2c31248d2bd8f"
                 },
                 {
                     "name": "PaperWorkspace.test.tsx",
@@ -3953,7 +4107,7 @@
                 {
                     "name": "styles.css",
                     "kind": "blob",
-                    "sha256": "1695c65315b92b3338c27b3e7ab65845fab4b47f3725786f53c9620fd0e6b217"
+                    "sha256": "4885aa4a3e43f4127ae2569b0a8a51948ea16b7f48270d86a26c2b391a020344"
                 }
             ]
         },

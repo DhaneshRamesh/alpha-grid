@@ -28,6 +28,7 @@ from quant.research.m1_pipeline import (
     M1ShadowLogger,
     calculate_features_single,
 )
+from quant.research.ml_diagnostics import MlDiagnosticLogger
 
 
 def _build_synthetic_day_bars() -> dict[time, dict[str, float]]:
@@ -50,7 +51,7 @@ def _build_synthetic_day_bars() -> dict[time, dict[str, float]]:
     return day_bars
 
 
-def test_train_inference_feature_parity() -> None:
+def test_train_inference_feature_parity(tmp_path: Path) -> None:
     """Verify single-decision feature extraction matches batch extraction down to 1e-6."""
     day_bars = _build_synthetic_day_bars()
     as_of = datetime(2025, 6, 2, 10, 0, tzinfo=IST)
@@ -130,7 +131,7 @@ def test_missing_data_abstentions() -> None:
     assert abs_lb == "INSUFFICIENT_LOOKBACK_BARS"
 
 
-def test_deterministic_inference() -> None:
+def test_deterministic_inference(tmp_path: Path) -> None:
     """Verify deterministic, bit-identical predictions on identical inputs."""
     day_bars = _build_synthetic_day_bars()
     as_of = datetime(2025, 6, 2, 10, 0, tzinfo=IST)
@@ -151,7 +152,7 @@ def test_deterministic_inference() -> None:
     hgb_adv.fit(x_std, y_adv)
 
     m1 = AlphaGridM1(hgb_fav, hgb_adv, prep, metadata={"fav_threshold": 0.12, "adv_threshold": 0.35})
-    predictor = M1Predictor(m1)
+    predictor = M1Predictor(m1, MlDiagnosticLogger(tmp_path / "ml-diagnostics.jsonl"))
 
     pred1 = predictor.predict_snapshot("RELIANCE", as_of, day_bars)
     pred2 = predictor.predict_snapshot("RELIANCE", as_of, day_bars)
@@ -162,13 +163,13 @@ def test_deterministic_inference() -> None:
     assert pred1.signal == pred2.signal
 
 
-def test_reserved_holdout_isolation() -> None:
+def test_reserved_holdout_isolation(tmp_path: Path) -> None:
     """Verify that reserved stocks are strictly rejected by the predictor."""
     day_bars = _build_synthetic_day_bars()
     as_of = datetime(2025, 6, 2, 10, 0, tzinfo=IST)
 
     m1 = AlphaGridM1()
-    predictor = M1Predictor(m1)
+    predictor = M1Predictor(m1, MlDiagnosticLogger(tmp_path / "ml-diagnostics.jsonl"))
 
     for holdout_sym in RESERVED_HOLDOUT_STOCKS:
         pred = predictor.predict_snapshot(holdout_sym, as_of, day_bars)
@@ -176,6 +177,43 @@ def test_reserved_holdout_isolation() -> None:
         assert pred.abstention_reason == "RESERVED_HOLDOUT_STOCK"
         assert pred.signal == "ABSTAIN"
         assert pred.prob_favorable is None
+
+
+def test_m1_diagnostic_log_is_explicitly_non_actionable(tmp_path: Path) -> None:
+    day_bars = _build_synthetic_day_bars()
+    as_of = datetime(2025, 6, 2, 10, 0, tzinfo=IST)
+    diagnostic_path = tmp_path / "ml-diagnostics.jsonl"
+    predictor = M1Predictor(
+        AlphaGridM1(), diagnostic_logger=MlDiagnosticLogger(diagnostic_path)
+    )
+
+    predictor.predict_snapshot("TCS", as_of, day_bars)
+
+    rows = [json.loads(line) for line in diagnostic_path.read_text().splitlines()]
+    assert len(rows) == 1
+    assert rows[0]["actionable"] is False
+    assert rows[0]["status"] == "DIAGNOSTIC_ONLY"
+    assert rows[0]["symbol"] == "TCS"
+    assert rows[0]["signal_time"] == as_of.isoformat()
+    assert rows[0]["predicted_direction"] == "ABSTAIN"
+    assert rows[0]["expected_gross_return"] is None
+
+
+def test_diagnostic_log_cannot_modify_simulation_status(tmp_path: Path) -> None:
+    status_path = tmp_path / "simulation-status.json"
+    status_path.write_text('{"paper_orders":[]}')
+    diagnostic_path = tmp_path / "ml-diagnostics.jsonl"
+
+    MlDiagnosticLogger(diagnostic_path).append(
+        model="M1",
+        model_version="test",
+        symbol="RELIANCE",
+        predicted_direction="BUY",
+        expected_gross_return=None,
+    )
+
+    assert json.loads(status_path.read_text()) == {"paper_orders": []}
+    assert "paper_orders" not in json.loads(diagnostic_path.read_text())
 
 
 def test_model_artifact_save_load_and_audit() -> None:

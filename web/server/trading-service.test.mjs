@@ -19,7 +19,71 @@ import {
   readEvidenceStatus,
   inspectEvidenceTarget,
   executeStorageAction,
+  readLiveExecutions,
+  readMlDiagnostics,
 } from "./trading-service.mjs";
+
+test("ML diagnostics endpoint returns the newest 50 diagnostics-only records", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "alpha-grid-ml-diagnostics-"));
+  const log = join(directory, "ml-diagnostics.jsonl");
+  await writeFile(log, [
+    "not-json",
+    ...Array.from({ length: 52 }, (_, index) => JSON.stringify({
+      timestamp: `2026-11-17T03:${String(index).padStart(2, "0")}:00Z`,
+      symbol: `S${index}`,
+      predicted_direction: index % 2 ? "SELL" : "BUY",
+      actionable: false,
+      status: "DIAGNOSTIC_ONLY",
+    })),
+  ].join("\n") + "\n");
+  const rows = await readMlDiagnostics(log);
+  assert.equal(rows.length, 50);
+  assert.equal(rows[0].symbol, "S51");
+  assert.equal(rows.at(-1).symbol, "S2");
+  assert.deepEqual(await readMlDiagnostics(join(directory, "missing.jsonl")), []);
+  const server = createTradingService("unused", {
+    mlDiagnosticsPath: log,
+    verifySession: async (cookie) => cookie === "ml-diagnostics-session",
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/trade/ml-diagnostics`;
+    assert.equal((await fetch(url)).status, 401);
+    const response = await fetch(url, { headers: { Cookie: "ml-diagnostics-session" } });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).length, 50);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("live execution endpoint reads a fixed external log without changing simulation state", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "alpha-grid-live-executions-"));
+  const log = join(directory, "live_executions.jsonl");
+  await writeFile(log, [
+    JSON.stringify({ timestamp: "2026-11-17T03:00:00Z", symbol: "INFY", status: "submitted", order_id: "one" }),
+    "not-json",
+    JSON.stringify({ timestamp: "2026-11-17T03:01:00Z", symbol: "RELIANCE", status: "broker_rejected", error: "margin" }),
+  ].join("\n") + "\n");
+  assert.deepEqual((await readLiveExecutions(log)).map((row) => row.symbol), ["RELIANCE", "INFY"]);
+  assert.deepEqual(await readLiveExecutions(join(directory, "missing.jsonl")), []);
+  const server = createTradingService("unused", {
+    liveExecutionsPath: log,
+    verifySession: async (cookie) => cookie === "live-log-session",
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const url = `http://127.0.0.1:${server.address().port}/trade/live-executions`;
+    assert.equal((await fetch(url)).status, 401);
+    const response = await fetch(url, { headers: { Cookie: "live-log-session" } });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json())[0].symbol, "RELIANCE");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    await rm(directory, { recursive: true, force: true });
+  }
+});
 
 test("IST REST polling window excludes closed hours and weekends", () => {
   assert.equal(isIstContinuousWindow(new Date("2026-11-03T03:44:00Z")), false);
